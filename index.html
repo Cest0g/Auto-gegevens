@@ -1,255 +1,1698 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="nl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>Auto Manager</title>
-<style>
-:root{--bg:#0b1220;--bg2:#0f192b;--card:#141f33;--line:#233149;--tx:#eef2f8;--mu:#93a1b8;--ac:#3b82f6;--ac2:#60a5fa;--ok:#34d399;--wa:#fbbf24;--er:#f87171;--r:14px;color-scheme:dark}
-*{box-sizing:border-box;margin:0}
-body{font:15px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);display:flex;min-height:100vh}
-nav{width:230px;background:var(--bg2);border-right:1px solid var(--line);padding:22px 14px;position:fixed;top:0;bottom:0;display:flex;flex-direction:column;gap:4px}
-.logo{font-size:19px;font-weight:700;padding:0 10px 18px;letter-spacing:.2px}.logo span{color:var(--ac2)}
-nav button{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;color:var(--mu)}
-nav button:hover{background:#18253b;color:var(--tx)}
-nav button.on{background:rgba(59,130,246,.16);color:var(--tx);box-shadow:inset 3px 0 var(--ac)}
-nav button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
-.sp{flex:1}
-main{margin-left:230px;padding:30px;width:calc(100% - 230px);max-width:1250px}
-h1{font-size:26px;margin-bottom:4px}h2{font-size:16px;margin-bottom:12px}
-.sub{color:var(--mu);margin-bottom:22px}
-.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
-.stat small{color:var(--mu);display:block}.stat b{font-size:24px;display:block;margin-top:4px}.stat i{font-style:normal;color:var(--mu);font-size:13px}
-.hero{display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-bottom:16px;background:linear-gradient(120deg,#16294a,#141f33 60%)}
-.plate{background:#f5c518;color:#111;font:700 22px/1 "Consolas",monospace;padding:8px 14px;border-radius:7px;border-left:14px solid #1d4ed8;letter-spacing:2px;display:inline-block}
-.hero h2{font-size:22px;margin:8px 0 2px}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
-th{color:var(--mu);font-weight:600;cursor:pointer}td.n,th.n{text-align:right}
-.tw{overflow-x:auto}
-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin-bottom:16px}
-label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu)}
-input,select{background:#0c1627;border:1px solid var(--line);border-radius:9px;color:var(--tx);padding:9px 10px;font:inherit;width:100%}
-.btn{background:var(--ac);color:#fff;border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
-.btn:hover{background:#2f6fe0}.btn.g{background:#1b2a43;color:var(--tx);border:1px solid var(--line)}.btn.d{background:transparent;color:var(--er);padding:4px 8px;border:1px solid transparent}
-.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:#1b2a43;color:var(--ac2)}
-.tag.ok{color:var(--ok)}.tag.wa{color:var(--wa)}.tag.er{color:var(--er)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-.empty{color:var(--mu);text-align:center;padding:26px}
-.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 20px}.kv small{color:var(--mu);display:block}
-.msg{padding:10px 14px;border-radius:10px;margin-bottom:12px;background:#1b2a43}.msg.er{color:var(--er)}
-.tl{border-left:2px solid var(--line);margin-left:6px;padding-left:16px}.tl div{margin-bottom:14px;position:relative}.tl div:before{content:"";position:absolute;left:-23px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--ac)}
-canvas{max-height:260px}
-@media(max-width:800px){
-nav{width:100%;top:auto;bottom:0;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:6px;z-index:9;justify-content:space-around}
-.logo,.sp,nav button span{display:none}nav button{padding:10px 12px;font-size:20px}nav button.on{box-shadow:inset 0 3px var(--ac)}
-main{margin-left:0;width:100%;padding:18px 14px 90px}.g2{grid-template-columns:1fr}}
-.hdr{display:flex;justify-content:flex-end;margin-bottom:14px}.hdr select{width:auto;min-width:220px}.it input{padding:6px 8px;min-width:90px}.it input[type=checkbox]{min-width:0}
-body.login nav{display:none}body.login main{margin:8vh auto;max-width:460px;width:calc(100% - 28px);padding:0}#stat{padding:0 12px;font-size:12px;color:var(--mu)}code{background:#0c1627;padding:1px 6px;border-radius:5px}@media(max-width:800px){#stat{display:none}}
-</style>
-</head>
-<body>
-<nav id="nav"></nav>
-<main id="main"></main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>
-/* ====== INSTELLEN: vul hier je eigen Supabase-gegevens in (zie HANDLEIDING.md) ======
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Auto Manager</title>
+    <style>
+      :root {
+        --bg: #0b1220;
+        --bg2: #0f192b;
+        --card: #141f33;
+        --line: #233149;
+        --tx: #eef2f8;
+        --mu: #93a1b8;
+        --ac: #3b82f6;
+        --ac2: #60a5fa;
+        --ok: #34d399;
+        --wa: #fbbf24;
+        --er: #f87171;
+        --r: 14px;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font:
+          15px/1.5 "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: var(--bg);
+        color: var(--tx);
+        display: flex;
+        min-height: 100vh;
+      }
+      nav {
+        width: 230px;
+        background: var(--bg2);
+        border-right: 1px solid var(--line);
+        padding: 22px 14px;
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .logo {
+        font-size: 19px;
+        font-weight: 700;
+        padding: 0 10px 18px;
+        letter-spacing: 0.2px;
+      }
+      .logo span {
+        color: var(--ac2);
+      }
+      nav button {
+        all: unset;
+        cursor: pointer;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 10px 12px;
+        border-radius: 10px;
+        color: var(--mu);
+      }
+      nav button:hover {
+        background: #18253b;
+        color: var(--tx);
+      }
+      nav button.on {
+        background: rgba(59, 130, 246, 0.16);
+        color: var(--tx);
+        box-shadow: inset 3px 0 var(--ac);
+      }
+      nav button:focus-visible,
+      .btn:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--ac2);
+        outline-offset: 2px;
+      }
+      .sp {
+        flex: 1;
+      }
+      main {
+        margin-left: 230px;
+        padding: 30px;
+        width: calc(100% - 230px);
+        max-width: 1250px;
+      }
+      h1 {
+        font-size: 26px;
+        margin-bottom: 4px;
+      }
+      h2 {
+        font-size: 16px;
+        margin-bottom: 12px;
+      }
+      .sub {
+        color: var(--mu);
+        margin-bottom: 22px;
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+      .g4 {
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      }
+      .g2 {
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--r);
+        padding: 18px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      }
+      .stat small {
+        color: var(--mu);
+        display: block;
+      }
+      .stat b {
+        font-size: 24px;
+        display: block;
+        margin-top: 4px;
+      }
+      .stat i {
+        font-style: normal;
+        color: var(--mu);
+        font-size: 13px;
+      }
+      .hero {
+        display: flex;
+        gap: 22px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 16px;
+        background: linear-gradient(120deg, #16294a, #141f33 60%);
+      }
+      .plate {
+        background: #f5c518;
+        color: #111;
+        font:
+          700 22px/1 "Consolas",
+          monospace;
+        padding: 8px 14px;
+        border-radius: 7px;
+        border-left: 14px solid #1d4ed8;
+        letter-spacing: 2px;
+        display: inline-block;
+      }
+      .hero h2 {
+        font-size: 22px;
+        margin: 8px 0 2px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 9px 8px;
+        border-bottom: 1px solid var(--line);
+        font-size: 14px;
+        vertical-align: top;
+      }
+      th {
+        color: var(--mu);
+        font-weight: 600;
+        cursor: pointer;
+      }
+      td.n,
+      th.n {
+        text-align: right;
+      }
+      .tw {
+        overflow-x: auto;
+      }
+      form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 10px;
+        align-items: end;
+        margin-bottom: 16px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 13px;
+        color: var(--mu);
+      }
+      input,
+      select {
+        background: #0c1627;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        color: var(--tx);
+        padding: 9px 10px;
+        font: inherit;
+        width: 100%;
+      }
+      .btn {
+        background: var(--ac);
+        color: #fff;
+        border: 0;
+        border-radius: 9px;
+        padding: 10px 16px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn:hover {
+        background: #2f6fe0;
+      }
+      .btn.g {
+        background: #1b2a43;
+        color: var(--tx);
+        border: 1px solid var(--line);
+      }
+      .btn.d {
+        background: transparent;
+        color: var(--er);
+        padding: 4px 8px;
+        border: 1px solid transparent;
+      }
+      .tag {
+        display: inline-block;
+        padding: 2px 9px;
+        border-radius: 99px;
+        font-size: 12px;
+        background: #1b2a43;
+        color: var(--ac2);
+      }
+      .tag.ok {
+        color: var(--ok);
+      }
+      .tag.wa {
+        color: var(--wa);
+      }
+      .tag.er {
+        color: var(--er);
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .empty {
+        color: var(--mu);
+        text-align: center;
+        padding: 26px;
+      }
+      .kv {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px 20px;
+      }
+      .kv small {
+        color: var(--mu);
+        display: block;
+      }
+      .msg {
+        padding: 10px 14px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        background: #1b2a43;
+      }
+      .msg.er {
+        color: var(--er);
+      }
+      .tl {
+        border-left: 2px solid var(--line);
+        margin-left: 6px;
+        padding-left: 16px;
+      }
+      .tl div {
+        margin-bottom: 14px;
+        position: relative;
+      }
+      .tl div:before {
+        content: "";
+        position: absolute;
+        left: -23px;
+        top: 6px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--ac);
+      }
+      canvas {
+        max-height: 260px;
+      }
+      @media (max-width: 800px) {
+        nav {
+          width: 100%;
+          top: auto;
+          bottom: 0;
+          flex-direction: row;
+          border-right: 0;
+          border-top: 1px solid var(--line);
+          padding: 6px;
+          z-index: 9;
+          justify-content: space-around;
+        }
+        .logo,
+        .sp,
+        nav button span {
+          display: none;
+        }
+        nav button {
+          padding: 10px 12px;
+          font-size: 20px;
+        }
+        nav button.on {
+          box-shadow: inset 0 3px var(--ac);
+        }
+        main {
+          margin-left: 0;
+          width: 100%;
+          padding: 18px 14px 90px;
+        }
+        .g2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .hdr {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 14px;
+      }
+      .hdr select {
+        width: auto;
+        min-width: 220px;
+      }
+      .it input {
+        padding: 6px 8px;
+        min-width: 90px;
+      }
+      .it input[type="checkbox"] {
+        min-width: 0;
+      }
+      body.login nav {
+        display: none;
+      }
+      body.login main {
+        margin: 8vh auto;
+        max-width: 460px;
+        width: calc(100% - 28px);
+        padding: 0;
+      }
+      #stat {
+        padding: 0 12px;
+        font-size: 12px;
+        color: var(--mu);
+      }
+      code {
+        background: #0c1627;
+        padding: 1px 6px;
+        border-radius: 5px;
+      }
+      @media (max-width: 800px) {
+        #stat {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav id="nav"></nav>
+    <main id="main"></main>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script>
+      /* ====== INSTELLEN: vul hier je eigen Supabase-gegevens in (zie HANDLEIDING.md) ======
    Gebruik ALLEEN de "anon public" key. Plaats nooit de service_role key in dit bestand. */
-const SB_URL="https://yocatxrxbojqtrnboivt.supabase.co/";
-const SB_KEY="sb_publishable_zN4J3WdVr4Luu4NX4z9s3w_IWXYlmVE";
-/* ================================================================================ */
-const KEY="automanager-v3";
-/* Auto Manager v3: meerdere auto's, onderhoudsitems met intervallen, vaste lasten */
-const iso=d=>d.toISOString().slice(0,10),today=()=>iso(new Date());
-const addD=(d,n)=>{const x=new Date();x.setDate(x.getDate()+n);return iso(x)};
-const addM=(s,m)=>{const x=new Date(s);x.setUTCMonth(x.getUTCMonth()+m);return iso(x)};
-const nextM=m=>{let[y,o]=m.split("-").map(Number);o++;if(o>12){o=1;y++}return y+"-"+String(o).padStart(2,"0")};
-let S={cars:[],sel:null},c=null,sb=null,user=null,ver=0,timer=null,queue=Promise.resolve(),status="";
-function setStatus(t,er){status=t;const e=$("stat");if(e){e.textContent=t;e.style.color=er?"var(--er)":""}}
-function save(){setStatus("Opslaan…");clearTimeout(timer);timer=setTimeout(flush,700)}
-function flush(){clearTimeout(timer);queue=queue.then(push).catch(()=>{})}
-async function push(){if(!user)return;const{data,error}=await sb.from("user_data").update({data:S,version:ver+1}).eq("user_id",user.id).eq("version",ver).select("version");
-if(error){setStatus("Opslaan mislukt",1);return}
-if(!data.length){setStatus("Conflict met ander apparaat",1);if(confirm("Er zijn nieuwere gegevens opgeslagen vanaf een ander apparaat. Nu opnieuw laden? (je laatste wijziging gaat dan verloren)"))await pull();return}
-ver=data[0].version;setStatus("Opgeslagen")}
-function normalize(){if(!S||!Array.isArray(S.cars))S={cars:[],sel:null};S.cars.forEach(x=>{x.maint=x.maint||[];x.fuel=x.fuel||[];x.costs=x.costs||[];x.vast=x.vast||[];x.rem=x.rem||[];x.items=x.items||{};fitItems(x,!Object.keys(x.items).length)})}
-async function pull(){const{data,error}=await sb.from("user_data").select("data,version").eq("user_id",user.id).maybeSingle();
-if(error){showMsg("<h2>Database niet bereikbaar</h2><p class='sub'>"+esc(error.message)+"</p><p>Heb je <code>supabase-setup.sql</code> uitgevoerd? Zie de handleiding.</p>");return}
-if(data){S=data.data;ver=data.version}else{S={cars:[],sel:null};const r=await sb.from("user_data").insert({user_id:user.id,data:S,version:1}).select("version").single();if(r.error){showMsg("<h2>Aanmaken mislukt</h2><p>"+esc(r.error.message)+"</p>");return}ver=1}
-normalize();
-try{const l=JSON.parse(localStorage.getItem(KEY));if(l&&l.cars&&l.cars.length&&!S.cars.length&&confirm("Er staan lokale gegevens in deze browser ("+l.cars.length+" auto('s)). Uploaden naar je cloudopslag?")){S=l;normalize();save();localStorage.removeItem(KEY)}}catch(e){}
-genVast();setStatus("Opgeslagen");render()}
-/* inloggen */
-function showMsg(h){document.body.classList.add("login");$("nav").innerHTML="";$("main").innerHTML=`<div class="card">${h}</div>`}
-function showLogin(m){showMsg(`<h1>Auto<span style="color:var(--ac2)">Manager</span></h1><p class="sub">Privé. Log in met een link per e-mail.</p>${m?`<div class="msg">${m}</div>`:""}<form id="lf" style="grid-template-columns:1fr"><label>E-mailadres<input name="email" type="email" required autocomplete="email"></label><button class="btn">Stuur inloglink</button></form>`);
-$("lf").onsubmit=async e=>{e.preventDefault();const em=new FormData(e.target).get("email").trim();const{error}=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
-showLogin(error?"Verzenden mislukt: "+esc(error.message):"Link verstuurd naar "+esc(em)+". Open de link op dit apparaat.")}}
-async function logout(){flush();await queue;await sb.auth.signOut();user=null;S={cars:[],sel:null};showLogin()}
-async function boot(){if(!SB_URL||SB_URL.includes("JOUW")){showMsg("<h2>Nog niet ingesteld</h2><p>Vul bovenaan in dit bestand je Supabase URL en anon key in. Zie de handleiding.</p>");return}
-if(!window.supabase){showMsg("<h2>Supabase kon niet laden</h2><p>Controleer je internetverbinding en vernieuw de pagina.</p>");return}
-sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-sb.auth.onAuthStateChange((ev,ses)=>{if(ses&&(!user||user.id!==ses.user.id)){user=ses.user;if(location.hash)history.replaceState(null,"",location.pathname+location.search);setTimeout(()=>{document.body.classList.remove("login");pull()},0)}else if(!ses&&ev=="SIGNED_OUT"&&user){user=null;showLogin()}});
-const{data}=await sb.auth.getSession();if(!data.session)showLogin();
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&user)flush()})}
-const cur=()=>S.cars.find(x=>x.id==S.sel)||S.cars[0]||null;
-const nid=a=>Math.max(0,...a.map(x=>x.id))+1;
-/* hulpfuncties */
-const eur=n=>new Intl.NumberFormat("nl-NL",{style:"currency",currency:"EUR"}).format(n||0);
-const num=(n,d=0)=>new Intl.NumberFormat("nl-NL",{maximumFractionDigits:d,minimumFractionDigits:d}).format(n||0);
-const dt=s=>s?new Date(s).toLocaleDateString("nl-NL",{day:"numeric",month:"short",year:"numeric"}):"–";
-const esc=s=>String(s??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
-const days=s=>Math.round((new Date(s)-new Date(today()))/864e5);
-const rdwDate=s=>s&&String(s).length==8?`${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6)}`:null;
-const $=id=>document.getElementById(id);
-const mTot=m=>(m.onderdelen||0)+(m.arbeid||0);
-const sum=a=>a.reduce((s,x)=>s+x.b,0);
-/* onderhoudscatalogus: naam, interval km, interval maanden, geschikt voor (b=benzine, d=diesel, e=elektrisch) */
-const CAT=[["Motorolie verversen",15000,12,"bd"],["Oliefilter vervangen",15000,12,"bd"],["Luchtfilter vervangen",30000,24,"bd"],["Interieurfilter vervangen",15000,12,"bde"],["Bougies vervangen",60000,48,"b"],["Brandstoffilter vervangen",60000,48,"d"],["Remvloeistof vervangen",0,24,"bde"],["Remblokken vervangen",50000,0,"bde"],["Remschijven vervangen",100000,0,"bde"],["Accu vervangen",0,60,"bde"],["Distributieriem vervangen",120000,60,"bd"],["Aircoservice",0,24,"bde"],["Banden vervangen",50000,0,"bde"]];
-const MT=["Kleine onderhoudsbeurt","Grote onderhoudsbeurt",...CAT.map(x=>x[0]),"APK","Overige reparaties"];
-const CC=["Verzekering","Motorrijtuigenbelasting","Banden","Parkeren","Wassen","Tol","Accessoires","Overige kosten"];
-const INT=15000;
-const ft=s=>/elektr/i.test(s||"")&&!/benzine|diesel/i.test(s||"")?"e":/diesel/i.test(s||"")?"d":"b";
-function fitItems(x,init){const t=ft(x.brandstof);CAT.forEach(([n,k,m,a])=>{const i=x.items[n]||(x.items[n]={km:null,d:null,ikm:k,imnd:m,aan:true});if(init||(i.km==null&&!i.d))i.aan=a.includes(t)})}
-function newCar(o){const x={id:nid(S.cars),kenteken:"",merk:"",model:"",km:0,maint:[],fuel:[],costs:[],rem:[],vast:[],items:{},...o};fitItems(x,!o||!o.items);return x}
-/* vaste lasten: elke maand automatisch een regel (bijv. op de 24e) */
-function genVast(){let ch=0;const now=today();S.cars.forEach(x=>x.vast.forEach(v=>{let m=v.gen?nextM(v.gen):v.start.slice(0,7);for(;;){const d=m+"-"+String(Math.min(v.dag,28)).padStart(2,"0");if(d>now)break;if(d>=v.start)x.costs.push({id:nid(x.costs),d,cat:v.cat,bedrag:v.bedrag,oms:v.oms||"Vaste last",auto:1});v.gen=m;ch=1;m=nextM(m)}}));if(ch)save()}
-/* berekeningen */
-function fuelCalc(){const f=[...c.fuel].sort((a,b)=>a.km-b.km);let pf=null,acc=0;return f.map(x=>{let l100=null,dist=0;acc+=x.l;if(x.vol){if(pf){dist=x.km-pf.km;if(dist>0)l100=acc/dist*100}pf=x;acc=0}return{...x,tot:x.l*x.p,l100,k100:l100?l100*x.p:null,dist}})}
-function fuelAvg(){const f=fuelCalc().filter(x=>x.l100);if(!f.length)return null;const L=f.reduce((s,x)=>s+x.l100*x.dist/100,0),D=f.reduce((s,x)=>s+x.dist,0),P=c.fuel.reduce((s,x)=>s+x.l*x.p,0)/c.fuel.reduce((s,x)=>s+x.l,0);return{l100:L/D*100,k100:L/D*100*P}}
-function allCosts(){const r=[];c.fuel.forEach(f=>r.push({d:f.d,cat:"Brandstof",b:f.l*f.p}));c.maint.forEach(m=>r.push({d:m.d,cat:/Overige/.test(m.type)?"Reparaties":/Banden/.test(m.type)?"Banden":"Onderhoud",b:mTot(m)}));c.costs.forEach(x=>r.push({d:x.d,cat:x.cat,b:x.bedrag}));return r}
-function kmPerDay(){const p=[...c.fuel,...c.maint].filter(x=>x.d&&x.km).sort((a,b)=>a.d.localeCompare(b.d));if(p.length<2)return 0;const a=p[0],b=p[p.length-1],dd=days(b.d)-days(a.d);return dd>0&&b.km>a.km?(b.km-a.km)/dd:0}
-function nextBeurt(){const bs=c.maint.filter(m=>/onderhoudsbeurt/.test(m.type)).sort((a,b)=>b.km-a.km);let km,type;if(bs.length){km=bs[0].km+INT;type=/Kleine/.test(bs[0].type)?"Grote":"Kleine"}else{km=Math.ceil((c.km+1)/INT)*INT;type=(km/INT)%2?"Kleine":"Grote"}const k=kmPerDay();return{km,type,est:k?addD(0,Math.round((km-c.km)/k)):null}}
-/* herinneringen: alles volgt uit je eigen gegevens */
-function autoRem(){const r=[],k=kmPerDay(),nb=nextBeurt();if(c.apk)r.push({t:"APK vervalt",d:c.apk,src:"uit Mijn auto"});
-r.push({t:nb.type+" onderhoudsbeurt",km:nb.km,est:nb.est,src:"elke 15.000 km"});
-Object.entries(c.items).forEach(([n,i])=>{if(!i.aan||(i.km==null&&!i.d))return;const km=i.km!=null&&i.ikm?+i.km+ +i.ikm:null,d=i.d&&i.imnd?addM(i.d,+i.imnd):null;if(km==null&&!d)return;
-r.push({t:n,km,d,est:km&&k&&km>c.km?addD(0,Math.round((km-c.km)/k)):null,src:"laatst gedaan: "+[i.km!=null?num(i.km)+" km":"",i.d?dt(i.d):""].filter(Boolean).join(" · ")})});return r}
-const allRem=()=>[...autoRem(),...c.rem.map(r=>({...r,manual:1}))];
-function remInfo(r){const kl=r.km!=null?r.km-c.km:null,dl=r.d?days(r.d):null,ed=r.est?days(r.est):null,p=[],w=[];
-if(kl!=null){p.push(kl<=0?"km-stand bereikt":"nog "+num(kl)+" km"+(r.est?" (ca. "+dt(r.est)+")":""));w.push(num(r.km)+" km")}
-if(dl!=null){p.push(dl<0?"verlopen":"over "+dl+" dagen");w.push(dt(r.d))}
-const er=(kl!=null&&kl<=0)||(dl!=null&&dl<0),wa=(kl!=null&&kl<1500)||(dl!=null&&dl<30);
-const ks=[dl,kl!=null?(kl<=0?-1:ed):null].filter(x=>x!=null);
-return{txt:p.join(" · "),cls:er?"er":wa?"wa":"ok",key:ks.length?Math.min(...ks):1e6,when:w.join(" of ")}}
-/* navigatie */
-const VIEWS=[["dash","▦","Dashboard"],["garage","🏠","Garage"],["auto","🚗","Mijn auto"],["onder","🔧","Onderhoud"],["fuel","⛽","Brandstof"],["kost","€","Kosten"],["rem","🔔","Herinneringen"],["data","⇅","Back-up"]];
-let view="dash",charts=[];
-function nav(){$("nav").innerHTML=`<div class="logo">Auto<span>Manager</span></div>`+VIEWS.map(v=>`<button class="${v[0]==view?"on":""}" data-v="${v[0]}" aria-label="${v[2]}">${v[1]} <span>${v[2]}</span></button>`).join("")+`<div class="sp"></div><small id="stat">${esc(status)}</small><button id="lo" aria-label="Uitloggen">⏻ <span>Uitloggen</span></button>`;document.querySelectorAll("nav button[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});$("lo").onclick=logout}
-function render(){charts.forEach(x=>x.destroy());charts=[];c=cur();if(c)S.sel=c.id;if(!c&&!["garage","data"].includes(view))view="garage";nav();
-const h=S.cars.length>1?`<div class="hdr"><select id="carsel" aria-label="Kies auto">${S.cars.map(x=>`<option value="${x.id}" ${x.id==c.id?"selected":""}>${esc(x.kenteken)} ${esc(x.merk)} ${esc(x.model)}</option>`).join("")}</select></div>`:"";
-$("main").innerHTML=h+V[view]();if($("carsel"))$("carsel").onchange=e=>{S.sel=+e.target.value;save();render()};if(AFTER[view])AFTER[view]();scrollTo(0,0)}
-function chart(id,type,labels,data,label,color="#3b82f6"){const el=$(id);if(!el||!window.Chart)return;const pal=["#3b82f6","#60a5fa","#34d399","#fbbf24","#f87171","#a78bfa","#94a3b8","#22d3ee"];
-charts.push(new Chart(el,{type,data:{labels,datasets:[{label,data,backgroundColor:type=="doughnut"?pal:color+"cc",borderColor:type=="line"?color:"transparent",tension:.3,fill:false,borderRadius:5}]},options:{responsive:true,plugins:{legend:{display:type=="doughnut",labels:{color:"#93a1b8"}}},scales:type=="doughnut"?{}:{x:{ticks:{color:"#93a1b8"},grid:{display:false}},y:{ticks:{color:"#93a1b8"},grid:{color:"#233149"}}}}}))}
-const V={},AFTER={};
-const empty=t=>`<div class="empty">${t}</div>`;
-/* dashboard */
-V.dash=()=>{const all=allCosts(),yr=new Date().getFullYear(),y=all.filter(x=>x.d.startsWith(yr)),fa=fuelAvg(),nb=nextBeurt(),ad=c.apk?days(c.apk):null,
-kd=c.km-Math.min(...c.fuel.map(f=>f.km),c.km),last=[...c.maint].sort((a,b)=>b.d.localeCompare(a.d))[0],rem=allRem().map(r=>({r,i:remInfo(r)})).sort((a,b)=>a.i.key-b.i.key);
-return `<h1>Dashboard</h1><p class="sub">Overzicht van ${esc(c.merk||"je auto")} ${esc(c.model)}</p>
-<div class="card hero"><div><span class="plate">${esc(c.kenteken||"–")}</span><h2>${esc(c.merk)} ${esc(c.model)}</h2><span class="sub" style="margin:0">Bouwjaar ${c.bouwjaar||"–"} · ${esc(c.brandstof||"")}</span></div>
-<div class="kv" style="flex:1;min-width:260px"><div><small>Kilometerstand</small><b>${num(c.km)} km</b></div><div><small>APK-vervaldatum</small><b>${dt(c.apk)}</b> ${ad!=null?`<span class="tag ${ad<0?"er":ad<60?"wa":"ok"}">${ad<0?"verlopen":ad+" dagen"}</span>`:""}</div><div><small>Laatste onderhoud</small><b>${last?dt(last.d):"–"}</b></div><div><small>Volgende beurt</small><b>${nb.type} · ${num(nb.km)} km</b></div></div></div>
-<div class="grid g4"><div class="card stat"><small>Kosten ${yr}</small><b>${eur(sum(y))}</b></div><div class="card stat"><small>Onderhoudskosten totaal</small><b>${eur(c.maint.reduce((s,m)=>s+mTot(m),0))}</b></div><div class="card stat"><small>Brandstofkosten ${yr}</small><b>${eur(sum(y.filter(x=>x.cat=="Brandstof")))}</b></div><div class="card stat"><small>Gemiddeld verbruik</small><b>${fa?num(fa.l100,1)+" L/100km":"–"}</b></div><div class="card stat"><small>Kosten per kilometer</small><b>${kd>1?eur(sum(all)/kd):"–"}</b><i>over geregistreerde km</i></div></div>
+      const SB_URL = "https://yocatxrxbojqtrnboivt.supabase.co/";
+      const SB_KEY = "sb_publishable_zN4J3WdVr4Luu4NX4z9s3w_IWXYlmVE";
+      /* ================================================================================ */
+      const KEY = "automanager-v3";
+      /* Auto Manager v3: meerdere auto's, onderhoudsitems met intervallen, vaste lasten */
+      const iso = (d) => d.toISOString().slice(0, 10),
+        today = () => iso(new Date());
+      const addD = (d, n) => {
+        const x = new Date();
+        x.setDate(x.getDate() + n);
+        return iso(x);
+      };
+      const addM = (s, m) => {
+        const x = new Date(s);
+        x.setUTCMonth(x.getUTCMonth() + m);
+        return iso(x);
+      };
+      const nextM = (m) => {
+        let [y, o] = m.split("-").map(Number);
+        o++;
+        if (o > 12) {
+          o = 1;
+          y++;
+        }
+        return y + "-" + String(o).padStart(2, "0");
+      };
+      let S = { cars: [], sel: null },
+        c = null,
+        sb = null,
+        user = null,
+        ver = 0,
+        timer = null,
+        queue = Promise.resolve(),
+        status = "";
+      function setStatus(t, er) {
+        status = t;
+        const e = $("stat");
+        if (e) {
+          e.textContent = t;
+          e.style.color = er ? "var(--er)" : "";
+        }
+      }
+      function save() {
+        setStatus("Opslaan…");
+        clearTimeout(timer);
+        timer = setTimeout(flush, 700);
+      }
+      function flush() {
+        clearTimeout(timer);
+        queue = queue.then(push).catch(() => {});
+      }
+      async function push() {
+        if (!user) return;
+        const { data, error } = await sb
+          .from("user_data")
+          .update({ data: S, version: ver + 1 })
+          .eq("user_id", user.id)
+          .eq("version", ver)
+          .select("version");
+        if (error) {
+          setStatus("Opslaan mislukt", 1);
+          return;
+        }
+        if (!data.length) {
+          setStatus("Conflict met ander apparaat", 1);
+          if (
+            confirm(
+              "Er zijn nieuwere gegevens opgeslagen vanaf een ander apparaat. Nu opnieuw laden? (je laatste wijziging gaat dan verloren)",
+            )
+          )
+            await pull();
+          return;
+        }
+        ver = data[0].version;
+        setStatus("Opgeslagen");
+      }
+      function normalize() {
+        if (!S || !Array.isArray(S.cars)) S = { cars: [], sel: null };
+        S.cars.forEach((x) => {
+          x.maint = x.maint || [];
+          x.fuel = x.fuel || [];
+          x.costs = x.costs || [];
+          x.vast = x.vast || [];
+          x.rem = x.rem || [];
+          x.items = x.items || {};
+          fitItems(x, !Object.keys(x.items).length);
+        });
+      }
+      async function pull() {
+        const { data, error } = await sb
+          .from("user_data")
+          .select("data,version")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        if (error) {
+          showMsg(
+            "<h2>Database niet bereikbaar</h2><p class='sub'>" +
+              esc(error.message) +
+              "</p><p>Heb je <code>supabase-setup.sql</code> uitgevoerd? Zie de handleiding.</p>",
+          );
+          return;
+        }
+        if (data) {
+          S = data.data;
+          ver = data.version;
+        } else {
+          S = { cars: [], sel: null };
+          const r = await sb
+            .from("user_data")
+            .insert({ user_id: user.id, data: S, version: 1 })
+            .select("version")
+            .single();
+          if (r.error) {
+            showMsg(
+              "<h2>Aanmaken mislukt</h2><p>" + esc(r.error.message) + "</p>",
+            );
+            return;
+          }
+          ver = 1;
+        }
+        normalize();
+        try {
+          const l = JSON.parse(localStorage.getItem(KEY));
+          if (
+            l &&
+            l.cars &&
+            l.cars.length &&
+            !S.cars.length &&
+            confirm(
+              "Er staan lokale gegevens in deze browser (" +
+                l.cars.length +
+                " auto('s)). Uploaden naar je cloudopslag?",
+            )
+          ) {
+            S = l;
+            normalize();
+            save();
+            localStorage.removeItem(KEY);
+          }
+        } catch (e) {}
+        genVast();
+        setStatus("Opgeslagen");
+        render();
+      }
+      /* inloggen */
+      function showMsg(h) {
+        document.body.classList.add("login");
+        $("nav").innerHTML = "";
+        $("main").innerHTML = `<div class="card">${h}</div>`;
+      }
+      function showLogin(m) {
+        showMsg(
+          `<h1>Auto<span style="color:var(--ac2)">Manager</span></h1><p class="sub">Privé. Log in met een link per e-mail.</p>${m ? `<div class="msg">${m}</div>` : ""}<form id="lf" style="grid-template-columns:1fr"><label>E-mailadres<input name="email" type="email" required autocomplete="email"></label><button class="btn">Stuur inloglink</button></form>`,
+        );
+        $("lf").onsubmit = async (e) => {
+          e.preventDefault();
+          const em = new FormData(e.target).get("email").trim();
+          const { error } = await sb.auth.signInWithOtp({
+            email: em,
+            options: {
+              shouldCreateUser: false,
+              emailRedirectTo: location.origin + location.pathname,
+            },
+          });
+          showLogin(
+            error
+              ? "Verzenden mislukt: " + esc(error.message)
+              : "Link verstuurd naar " +
+                  esc(em) +
+                  ". Open de link op dit apparaat.",
+          );
+        };
+      }
+      async function logout() {
+        flush();
+        await queue;
+        await sb.auth.signOut();
+        user = null;
+        S = { cars: [], sel: null };
+        showLogin();
+      }
+      async function boot() {
+        if (!SB_URL || SB_URL.includes("JOUW")) {
+          showMsg(
+            "<h2>Nog niet ingesteld</h2><p>Vul bovenaan in dit bestand je Supabase URL en anon key in. Zie de handleiding.</p>",
+          );
+          return;
+        }
+        if (!window.supabase) {
+          showMsg(
+            "<h2>Supabase kon niet laden</h2><p>Controleer je internetverbinding en vernieuw de pagina.</p>",
+          );
+          return;
+        }
+        sb = supabase.createClient(SB_URL, SB_KEY, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+          },
+        });
+        sb.auth.onAuthStateChange((ev, ses) => {
+          if (ses && (!user || user.id !== ses.user.id)) {
+            user = ses.user;
+            if (location.hash)
+              history.replaceState(
+                null,
+                "",
+                location.pathname + location.search,
+              );
+            setTimeout(() => {
+              document.body.classList.remove("login");
+              pull();
+            }, 0);
+          } else if (!ses && ev == "SIGNED_OUT" && user) {
+            user = null;
+            showLogin();
+          }
+        });
+        const { data } = await sb.auth.getSession();
+        if (!data.session) showLogin();
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden && user) flush();
+        });
+      }
+      const cur = () => S.cars.find((x) => x.id == S.sel) || S.cars[0] || null;
+      const nid = (a) => Math.max(0, ...a.map((x) => x.id)) + 1;
+      /* hulpfuncties */
+      const eur = (n) =>
+        new Intl.NumberFormat("nl-NL", {
+          style: "currency",
+          currency: "EUR",
+        }).format(n || 0);
+      const num = (n, d = 0) =>
+        new Intl.NumberFormat("nl-NL", {
+          maximumFractionDigits: d,
+          minimumFractionDigits: d,
+        }).format(n || 0);
+      const dt = (s) =>
+        s
+          ? new Date(s).toLocaleDateString("nl-NL", {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            })
+          : "–";
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (x) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[x],
+        );
+      const days = (s) => Math.round((new Date(s) - new Date(today())) / 864e5);
+      const rdwDate = (s) =>
+        s && String(s).length == 8
+          ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}`
+          : null;
+      const $ = (id) => document.getElementById(id);
+      const mTot = (m) => (m.onderdelen || 0) + (m.arbeid || 0);
+      const sum = (a) => a.reduce((s, x) => s + x.b, 0);
+      /* onderhoudscatalogus: naam, interval km, interval maanden, geschikt voor (b=benzine, d=diesel, e=elektrisch) */
+      const CAT = [
+        ["Motorolie verversen", 15000, 12, "bd"],
+        ["Oliefilter vervangen", 15000, 12, "bd"],
+        ["Luchtfilter vervangen", 30000, 24, "bd"],
+        ["Interieurfilter vervangen", 15000, 12, "bde"],
+        ["Bougies vervangen", 60000, 48, "b"],
+        ["Brandstoffilter vervangen", 60000, 48, "d"],
+        ["Remvloeistof vervangen", 0, 24, "bde"],
+        ["Remblokken vervangen", 50000, 0, "bde"],
+        ["Remschijven vervangen", 100000, 0, "bde"],
+        ["Accu vervangen", 0, 60, "bde"],
+        ["Distributieriem vervangen", 120000, 60, "bd"],
+        ["Aircoservice", 0, 24, "bde"],
+        ["Banden vervangen", 50000, 0, "bde"],
+      ];
+      const MT = [
+        "Kleine onderhoudsbeurt",
+        "Grote onderhoudsbeurt",
+        ...CAT.map((x) => x[0]),
+        "APK",
+        "Overige reparaties",
+      ];
+      const CC = [
+        "Verzekering",
+        "Motorrijtuigenbelasting",
+        "Banden",
+        "Parkeren",
+        "Wassen",
+        "Tol",
+        "Accessoires",
+        "Overige kosten",
+      ];
+      const INT = 15000;
+      const ft = (s) =>
+        /elektr/i.test(s || "") && !/benzine|diesel/i.test(s || "")
+          ? "e"
+          : /diesel/i.test(s || "")
+            ? "d"
+            : "b";
+      function fitItems(x, init) {
+        const t = ft(x.brandstof);
+        CAT.forEach(([n, k, m, a]) => {
+          const i =
+            x.items[n] ||
+            (x.items[n] = { km: null, d: null, ikm: k, imnd: m, aan: true });
+          if (init || (i.km == null && !i.d)) i.aan = a.includes(t);
+        });
+      }
+      function newCar(o) {
+        const x = {
+          id: nid(S.cars),
+          kenteken: "",
+          merk: "",
+          model: "",
+          km: 0,
+          maint: [],
+          fuel: [],
+          costs: [],
+          rem: [],
+          vast: [],
+          items: {},
+          ...o,
+        };
+        fitItems(x, !o || !o.items);
+        return x;
+      }
+      /* vaste lasten: elke maand automatisch een regel (bijv. op de 24e) */
+      function genVast() {
+        let ch = 0;
+        const now = today();
+        S.cars.forEach((x) =>
+          x.vast.forEach((v) => {
+            let m = v.gen ? nextM(v.gen) : v.start.slice(0, 7);
+            for (;;) {
+              const d = m + "-" + String(Math.min(v.dag, 28)).padStart(2, "0");
+              if (d > now) break;
+              if (d >= v.start)
+                x.costs.push({
+                  id: nid(x.costs),
+                  d,
+                  cat: v.cat,
+                  bedrag: v.bedrag,
+                  oms: v.oms || "Vaste last",
+                  auto: 1,
+                });
+              v.gen = m;
+              ch = 1;
+              m = nextM(m);
+            }
+          }),
+        );
+        if (ch) save();
+      }
+      /* berekeningen */
+      function fuelCalc() {
+        const f = [...c.fuel].sort((a, b) => a.km - b.km);
+        let pf = null,
+          acc = 0;
+        return f.map((x) => {
+          let l100 = null,
+            dist = 0;
+          acc += x.l;
+          if (x.vol) {
+            if (pf) {
+              dist = x.km - pf.km;
+              if (dist > 0) l100 = (acc / dist) * 100;
+            }
+            pf = x;
+            acc = 0;
+          }
+          return {
+            ...x,
+            tot: x.l * x.p,
+            l100,
+            k100: l100 ? l100 * x.p : null,
+            dist,
+          };
+        });
+      }
+      function fuelAvg() {
+        const f = fuelCalc().filter((x) => x.l100);
+        if (!f.length) return null;
+        const L = f.reduce((s, x) => s + (x.l100 * x.dist) / 100, 0),
+          D = f.reduce((s, x) => s + x.dist, 0),
+          P =
+            c.fuel.reduce((s, x) => s + x.l * x.p, 0) /
+            c.fuel.reduce((s, x) => s + x.l, 0);
+        return { l100: (L / D) * 100, k100: (L / D) * 100 * P };
+      }
+      function allCosts() {
+        const r = [];
+        c.fuel.forEach((f) =>
+          r.push({ d: f.d, cat: "Brandstof", b: f.l * f.p }),
+        );
+        c.maint.forEach((m) =>
+          r.push({
+            d: m.d,
+            cat: /Overige/.test(m.type)
+              ? "Reparaties"
+              : /Banden/.test(m.type)
+                ? "Banden"
+                : "Onderhoud",
+            b: mTot(m),
+          }),
+        );
+        c.costs.forEach((x) => r.push({ d: x.d, cat: x.cat, b: x.bedrag }));
+        return r;
+      }
+      function kmPerDay() {
+        const p = [...c.fuel, ...c.maint]
+          .filter((x) => x.d && x.km)
+          .sort((a, b) => a.d.localeCompare(b.d));
+        if (p.length < 2) return 0;
+        const a = p[0],
+          b = p[p.length - 1],
+          dd = days(b.d) - days(a.d);
+        return dd > 0 && b.km > a.km ? (b.km - a.km) / dd : 0;
+      }
+      function nextBeurt() {
+        const bs = c.maint
+          .filter((m) => /onderhoudsbeurt/.test(m.type))
+          .sort((a, b) => b.km - a.km);
+        let km, type;
+        if (bs.length) {
+          km = bs[0].km + INT;
+          type = /Kleine/.test(bs[0].type) ? "Grote" : "Kleine";
+        } else {
+          km = Math.ceil((c.km + 1) / INT) * INT;
+          type = (km / INT) % 2 ? "Kleine" : "Grote";
+        }
+        const k = kmPerDay();
+        return {
+          km,
+          type,
+          est: k ? addD(0, Math.round((km - c.km) / k)) : null,
+        };
+      }
+      /* herinneringen: alles volgt uit je eigen gegevens */
+      function autoRem() {
+        const r = [],
+          k = kmPerDay(),
+          nb = nextBeurt();
+        if (c.apk) r.push({ t: "APK vervalt", d: c.apk, src: "uit Mijn auto" });
+        r.push({
+          t: nb.type + " onderhoudsbeurt",
+          km: nb.km,
+          est: nb.est,
+          src: "elke 15.000 km",
+        });
+        Object.entries(c.items).forEach(([n, i]) => {
+          if (!i.aan || (i.km == null && !i.d)) return;
+          const km = i.km != null && i.ikm ? +i.km + +i.ikm : null,
+            d = i.d && i.imnd ? addM(i.d, +i.imnd) : null;
+          if (km == null && !d) return;
+          r.push({
+            t: n,
+            km,
+            d,
+            est:
+              km && k && km > c.km
+                ? addD(0, Math.round((km - c.km) / k))
+                : null,
+            src:
+              "laatst gedaan: " +
+              [i.km != null ? num(i.km) + " km" : "", i.d ? dt(i.d) : ""]
+                .filter(Boolean)
+                .join(" · "),
+          });
+        });
+        return r;
+      }
+      const allRem = () => [
+        ...autoRem(),
+        ...c.rem.map((r) => ({ ...r, manual: 1 })),
+      ];
+      function remInfo(r) {
+        const kl = r.km != null ? r.km - c.km : null,
+          dl = r.d ? days(r.d) : null,
+          ed = r.est ? days(r.est) : null,
+          p = [],
+          w = [];
+        if (kl != null) {
+          p.push(
+            kl <= 0
+              ? "km-stand bereikt"
+              : "nog " +
+                  num(kl) +
+                  " km" +
+                  (r.est ? " (ca. " + dt(r.est) + ")" : ""),
+          );
+          w.push(num(r.km) + " km");
+        }
+        if (dl != null) {
+          p.push(dl < 0 ? "verlopen" : "over " + dl + " dagen");
+          w.push(dt(r.d));
+        }
+        const er = (kl != null && kl <= 0) || (dl != null && dl < 0),
+          wa = (kl != null && kl < 1500) || (dl != null && dl < 30);
+        const ks = [dl, kl != null ? (kl <= 0 ? -1 : ed) : null].filter(
+          (x) => x != null,
+        );
+        return {
+          txt: p.join(" · "),
+          cls: er ? "er" : wa ? "wa" : "ok",
+          key: ks.length ? Math.min(...ks) : 1e6,
+          when: w.join(" of "),
+        };
+      }
+      /* navigatie */
+      const VIEWS = [
+        ["dash", "▦", "Dashboard"],
+        ["garage", "🏠", "Garage"],
+        ["auto", "🚗", "Mijn auto"],
+        ["onder", "🔧", "Onderhoud"],
+        ["fuel", "⛽", "Brandstof"],
+        ["kost", "€", "Kosten"],
+        ["rem", "🔔", "Herinneringen"],
+        ["data", "⇅", "Back-up"],
+      ];
+      let view = "dash",
+        charts = [];
+      function nav() {
+        $("nav").innerHTML =
+          `<div class="logo">Auto<span>Manager</span></div>` +
+          VIEWS.map(
+            (v) =>
+              `<button class="${v[0] == view ? "on" : ""}" data-v="${v[0]}" aria-label="${v[2]}">${v[1]} <span>${v[2]}</span></button>`,
+          ).join("") +
+          `<div class="sp"></div><small id="stat">${esc(status)}</small><button id="lo" aria-label="Uitloggen">⏻ <span>Uitloggen</span></button>`;
+        document.querySelectorAll("nav button[data-v]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              view = b.dataset.v;
+              render();
+            }),
+        );
+        $("lo").onclick = logout;
+      }
+      function render() {
+        charts.forEach((x) => x.destroy());
+        charts = [];
+        c = cur();
+        if (c) S.sel = c.id;
+        if (!c && !["garage", "data"].includes(view)) view = "garage";
+        nav();
+        const h =
+          S.cars.length > 1
+            ? `<div class="hdr"><select id="carsel" aria-label="Kies auto">${S.cars.map((x) => `<option value="${x.id}" ${x.id == c.id ? "selected" : ""}>${esc(x.kenteken)} ${esc(x.merk)} ${esc(x.model)}</option>`).join("")}</select></div>`
+            : "";
+        $("main").innerHTML = h + V[view]();
+        if ($("carsel"))
+          $("carsel").onchange = (e) => {
+            S.sel = +e.target.value;
+            save();
+            render();
+          };
+        if (AFTER[view]) AFTER[view]();
+        scrollTo(0, 0);
+      }
+      function chart(id, type, labels, data, label, color = "#3b82f6") {
+        const el = $(id);
+        if (!el || !window.Chart) return;
+        const pal = [
+          "#3b82f6",
+          "#60a5fa",
+          "#34d399",
+          "#fbbf24",
+          "#f87171",
+          "#a78bfa",
+          "#94a3b8",
+          "#22d3ee",
+        ];
+        charts.push(
+          new Chart(el, {
+            type,
+            data: {
+              labels,
+              datasets: [
+                {
+                  label,
+                  data,
+                  backgroundColor: type == "doughnut" ? pal : color + "cc",
+                  borderColor: type == "line" ? color : "transparent",
+                  tension: 0.3,
+                  fill: false,
+                  borderRadius: 5,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              plugins: {
+                legend: {
+                  display: type == "doughnut",
+                  labels: { color: "#93a1b8" },
+                },
+              },
+              scales:
+                type == "doughnut"
+                  ? {}
+                  : {
+                      x: {
+                        ticks: { color: "#93a1b8" },
+                        grid: { display: false },
+                      },
+                      y: {
+                        ticks: { color: "#93a1b8" },
+                        grid: { color: "#233149" },
+                      },
+                    },
+            },
+          }),
+        );
+      }
+      const V = {},
+        AFTER = {};
+      const empty = (t) => `<div class="empty">${t}</div>`;
+      /* dashboard */
+      V.dash = () => {
+        const all = allCosts(),
+          yr = new Date().getFullYear(),
+          y = all.filter((x) => x.d.startsWith(yr)),
+          fa = fuelAvg(),
+          nb = nextBeurt(),
+          ad = c.apk ? days(c.apk) : null,
+          kd = c.km - Math.min(...c.fuel.map((f) => f.km), c.km),
+          last = [...c.maint].sort((a, b) => b.d.localeCompare(a.d))[0],
+          rem = allRem()
+            .map((r) => ({ r, i: remInfo(r) }))
+            .sort((a, b) => a.i.key - b.i.key);
+        return `<h1>Dashboard</h1><p class="sub">Overzicht van ${esc(c.merk || "je auto")} ${esc(c.model)}</p>
+<div class="card hero"><div><span class="plate">${esc(c.kenteken || "–")}</span><h2>${esc(c.merk)} ${esc(c.model)}</h2><span class="sub" style="margin:0">Bouwjaar ${c.bouwjaar || "–"} · ${esc(c.brandstof || "")}</span></div>
+<div class="kv" style="flex:1;min-width:260px"><div><small>Kilometerstand</small><b>${num(c.km)} km</b></div><div><small>APK-vervaldatum</small><b>${dt(c.apk)}</b> ${ad != null ? `<span class="tag ${ad < 0 ? "er" : ad < 60 ? "wa" : "ok"}">${ad < 0 ? "verlopen" : ad + " dagen"}</span>` : ""}</div><div><small>Laatste onderhoud</small><b>${last ? dt(last.d) : "–"}</b></div><div><small>Volgende beurt</small><b>${nb.type} · ${num(nb.km)} km</b></div></div></div>
+<div class="grid g4"><div class="card stat"><small>Kosten ${yr}</small><b>${eur(sum(y))}</b></div><div class="card stat"><small>Onderhoudskosten totaal</small><b>${eur(c.maint.reduce((s, m) => s + mTot(m), 0))}</b></div><div class="card stat"><small>Brandstofkosten ${yr}</small><b>${eur(sum(y.filter((x) => x.cat == "Brandstof")))}</b></div><div class="card stat"><small>Gemiddeld verbruik</small><b>${fa ? num(fa.l100, 1) + " L/100km" : "–"}</b></div><div class="card stat"><small>Kosten per kilometer</small><b>${kd > 1 ? eur(sum(all) / kd) : "–"}</b><i>over geregistreerde km</i></div></div>
 <div class="grid g2" style="margin-top:16px"><div class="card"><h2>Kosten per maand (${yr})</h2><canvas id="c1"></canvas></div><div class="card"><h2>Kosten per categorie</h2><canvas id="c2"></canvas></div><div class="card"><h2>Brandstofverbruik (L/100km)</h2><canvas id="c3"></canvas></div><div class="card"><h2>Kilometerontwikkeling</h2><canvas id="c4"></canvas></div>
-<div class="card"><h2>Komende herinneringen</h2>${rem.slice(0,6).map(({r,i})=>`<div class="row" style="padding:6px 0"><span>${esc(r.t)}</span><span class="tag ${i.cls}">${i.txt}</span></div>`).join("")||empty("Geen herinneringen")}</div>
-<div class="card"><h2>Recente activiteit</h2>${[...c.maint.map(m=>({d:m.d,t:"🔧 "+m.type})),...c.fuel.map(f=>({d:f.d,t:"⛽ Getankt "+num(f.l,1)+" L"}))].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5).map(x=>`<div class="row" style="padding:6px 0"><span>${esc(x.t)}</span><small style="color:var(--mu)">${dt(x.d)}</small></div>`).join("")||empty("Nog geen activiteit")}</div></div>`};
-AFTER.dash=()=>{const yr=new Date().getFullYear(),all=allCosts(),mn=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
-chart("c1","bar",mn,mn.map((_,i)=>sum(all.filter(x=>x.d.startsWith(yr+"-"+String(i+1).padStart(2,"0"))))),"€");
-const cats={};all.forEach(x=>cats[x.cat]=(cats[x.cat]||0)+x.b);chart("c2","doughnut",Object.keys(cats),Object.values(cats).map(v=>+v.toFixed(2)),"€");
-const fc=fuelCalc().filter(x=>x.l100);chart("c3","line",fc.map(x=>dt(x.d)),fc.map(x=>+x.l100.toFixed(1)),"L/100km","#34d399");
-const k=[...c.fuel].sort((a,b)=>a.km-b.km);chart("c4","line",k.map(x=>dt(x.d)),k.map(x=>x.km),"km")};
-/* RDW */
-const normKt=s=>s.replace(/[\s-]/g,"").toUpperCase();
-async function rdwFetch(kt){const base="https://opendata.rdw.nl/resource/";const[a,b]=await Promise.all([fetch(base+"m9d7-ebf2.json?kenteken="+kt),fetch(base+"8ys7-d773.json?kenteken="+kt).catch(()=>null)]);
-if(!a.ok)throw new Error("RDW gaf status "+a.status);const j=await a.json();if(!j.length)return null;const v=j[0];let br=[];try{if(b&&b.ok)br=await b.json()}catch(e){}
-const bs=br.map(x=>x.brandstof_omschrijving).filter(Boolean).join(" / "),kw=br.map(x=>x.nettomaximumvermogen).find(Boolean);
-return{kenteken:kt,merk:v.merk,model:v.handelsbenaming,bouwjaar:v.datum_eerste_toelating?+String(v.datum_eerste_toelating).slice(0,4):null,toelating:rdwDate(v.datum_eerste_toelating),afgifte:rdwDate(v.datum_eerste_tenaamstelling_in_nederland),apk:rdwDate(v.vervaldatum_apk),brandstof:bs||null,kw:kw?Math.round(kw):null,cc:v.cilinderinhoud,cil:v.aantal_cilinders,massa:v.massa_ledig_voertuig,kleur:[v.eerste_kleur,v.tweede_kleur].filter(x=>x&&x!="Niet geregistreerd").join(" / "),zit:v.aantal_zitplaatsen,cat:v.catalogusprijs?+v.catalogusprijs:null,soort:v.voertuigsoort,rdw:today()}}
-function applyRdw(r){Object.keys(r).forEach(k=>{if(r[k]!=null&&r[k]!=="")c[k]=r[k]});fitItems(c);save()}
-/* garage */
-V.garage=()=>`<h1>Garage</h1><p class="sub">Beheer al je auto's. Gegevens worden per auto bijgehouden.</p>
+<div class="card"><h2>Komende herinneringen</h2>${
+          rem
+            .slice(0, 6)
+            .map(
+              ({ r, i }) =>
+                `<div class="row" style="padding:6px 0"><span>${esc(r.t)}</span><span class="tag ${i.cls}">${i.txt}</span></div>`,
+            )
+            .join("") || empty("Geen herinneringen")
+        }</div>
+<div class="card"><h2>Recente activiteit</h2>${
+          [
+            ...c.maint.map((m) => ({ d: m.d, t: "🔧 " + m.type })),
+            ...c.fuel.map((f) => ({
+              d: f.d,
+              t: "⛽ Getankt " + num(f.l, 1) + " L",
+            })),
+          ]
+            .sort((a, b) => b.d.localeCompare(a.d))
+            .slice(0, 5)
+            .map(
+              (x) =>
+                `<div class="row" style="padding:6px 0"><span>${esc(x.t)}</span><small style="color:var(--mu)">${dt(x.d)}</small></div>`,
+            )
+            .join("") || empty("Nog geen activiteit")
+        }</div></div>`;
+      };
+      AFTER.dash = () => {
+        const yr = new Date().getFullYear(),
+          all = allCosts(),
+          mn = [
+            "jan",
+            "feb",
+            "mrt",
+            "apr",
+            "mei",
+            "jun",
+            "jul",
+            "aug",
+            "sep",
+            "okt",
+            "nov",
+            "dec",
+          ];
+        chart(
+          "c1",
+          "bar",
+          mn,
+          mn.map((_, i) =>
+            sum(
+              all.filter((x) =>
+                x.d.startsWith(yr + "-" + String(i + 1).padStart(2, "0")),
+              ),
+            ),
+          ),
+          "€",
+        );
+        const cats = {};
+        all.forEach((x) => (cats[x.cat] = (cats[x.cat] || 0) + x.b));
+        chart(
+          "c2",
+          "doughnut",
+          Object.keys(cats),
+          Object.values(cats).map((v) => +v.toFixed(2)),
+          "€",
+        );
+        const fc = fuelCalc().filter((x) => x.l100);
+        chart(
+          "c3",
+          "line",
+          fc.map((x) => dt(x.d)),
+          fc.map((x) => +x.l100.toFixed(1)),
+          "L/100km",
+          "#34d399",
+        );
+        const k = [...c.fuel].sort((a, b) => a.km - b.km);
+        chart(
+          "c4",
+          "line",
+          k.map((x) => dt(x.d)),
+          k.map((x) => x.km),
+          "km",
+        );
+      };
+      /* RDW */
+      const normKt = (s) => s.replace(/[\s-]/g, "").toUpperCase();
+      async function rdwFetch(kt) {
+        const base = "https://opendata.rdw.nl/resource/";
+        const [a, b] = await Promise.all([
+          fetch(base + "m9d7-ebf2.json?kenteken=" + kt),
+          fetch(base + "8ys7-d773.json?kenteken=" + kt).catch(() => null),
+        ]);
+        if (!a.ok) throw new Error("RDW gaf status " + a.status);
+        const j = await a.json();
+        if (!j.length) return null;
+        const v = j[0];
+        let br = [];
+        try {
+          if (b && b.ok) br = await b.json();
+        } catch (e) {}
+        const bs = br
+            .map((x) => x.brandstof_omschrijving)
+            .filter(Boolean)
+            .join(" / "),
+          kw = br.map((x) => x.nettomaximumvermogen).find(Boolean);
+        return {
+          kenteken: kt,
+          merk: v.merk,
+          model: v.handelsbenaming,
+          bouwjaar: v.datum_eerste_toelating
+            ? +String(v.datum_eerste_toelating).slice(0, 4)
+            : null,
+          toelating: rdwDate(v.datum_eerste_toelating),
+          afgifte: rdwDate(v.datum_eerste_tenaamstelling_in_nederland),
+          apk: rdwDate(v.vervaldatum_apk),
+          brandstof: bs || null,
+          kw: kw ? Math.round(kw) : null,
+          cc: v.cilinderinhoud,
+          cil: v.aantal_cilinders,
+          massa: v.massa_ledig_voertuig,
+          kleur: [v.eerste_kleur, v.tweede_kleur]
+            .filter((x) => x && x != "Niet geregistreerd")
+            .join(" / "),
+          zit: v.aantal_zitplaatsen,
+          cat: v.catalogusprijs ? +v.catalogusprijs : null,
+          soort: v.voertuigsoort,
+          rdw: today(),
+        };
+      }
+      function applyRdw(r) {
+        Object.keys(r).forEach((k) => {
+          if (r[k] != null && r[k] !== "") c[k] = r[k];
+        });
+        fitItems(c);
+        save();
+      }
+      /* garage */
+      V.garage =
+        () => `<h1>Garage</h1><p class="sub">Beheer al je auto's. Gegevens worden per auto bijgehouden.</p>
 <div class="card" style="margin-bottom:16px"><h2>Auto toevoegen via kenteken</h2><form id="rf"><label>Kenteken<input id="kt" autocomplete="off"></label><button class="btn">Zoeken bij RDW</button></form><div id="rres"></div><button class="btn g" id="man">Handmatig toevoegen (zonder RDW)</button></div>
-<div class="grid g2">${S.cars.map(x=>`<div class="card"><div class="row"><span class="plate" style="font-size:16px;padding:5px 10px;border-left-width:10px">${esc(x.kenteken||"–")}</span>${x.id==S.sel?`<span class="tag ok">actief</span>`:""}</div><h2 style="margin:10px 0 2px">${esc(x.merk)} ${esc(x.model)}</h2><p class="sub" style="margin-bottom:10px">${x.bouwjaar||"–"} · ${esc(x.brandstof||"")} · ${num(x.km)} km · APK ${dt(x.apk)}</p><button class="btn" data-sel="${x.id}">Openen</button> <button class="btn d" data-rm="${x.id}">Verwijderen</button></div>`).join("")}</div>${S.cars.length?"":empty("Nog geen auto's. Voeg hierboven je eerste auto toe.")}`;
-AFTER.garage=()=>{document.querySelectorAll("[data-sel]").forEach(b=>b.onclick=()=>{S.sel=+b.dataset.sel;save();view="dash";render()});
-document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{if(confirm("Deze auto en alle bijbehorende gegevens verwijderen?")){S.cars=S.cars.filter(x=>x.id!=b.dataset.rm);S.sel=null;save();render()}});
-const add=o=>{const x=newCar(o);S.cars.push(x);S.sel=x.id;save();view="auto";render()};
-$("man").onclick=()=>{const kt=normKt(prompt("Kenteken?")||"");if(kt)add({kenteken:kt,merk:prompt("Merk?")||"",model:prompt("Model?")||""})};
-$("rf").onsubmit=async e=>{e.preventDefault();const kt=normKt($("kt").value),o=$("rres");if(!/^[A-Z0-9]{4,8}$/.test(kt)){o.innerHTML=`<div class="msg er">Voer een geldig kenteken in.</div>`;return}
-o.innerHTML=`<div class="msg">Bezig met zoeken naar ${kt}…</div>`;
-try{const r=await rdwFetch(kt);if(!r){o.innerHTML=`<div class="msg er">Kenteken ${kt} is niet gevonden bij de RDW.</div>`;return}
-o.innerHTML=`<div class="msg"><b>Is dit jouw auto?</b><div class="kv" style="margin:10px 0">${[["Merk",r.merk],["Model",r.model],["Bouwjaar",r.bouwjaar],["Brandstof",r.brandstof],["Kleur",r.kleur],["APK tot",dt(r.apk)],["Cilinderinhoud",r.cc?r.cc+" cc":"–"],["Zitplaatsen",r.zit]].map(x=>`<div><small>${x[0]}</small>${esc(x[1]??"–")}</div>`).join("")}</div><button class="btn" id="ok">Ja, toevoegen</button> <button class="btn g" id="no">Nee</button></div>`;
-$("ok").onclick=()=>add(r);$("no").onclick=()=>o.innerHTML=""}catch(err){o.innerHTML=`<div class="msg er">RDW is nu niet bereikbaar (${esc(err.message)}). Probeer het later opnieuw of voeg de auto handmatig toe.</div>`}}};
-/* mijn auto */
-V.auto=()=>{const rows=[["Merk",c.merk],["Model",c.model],["Bouwjaar",c.bouwjaar],["Eerste toelating",dt(c.toelating)],["Eerste afgifte NL",dt(c.afgifte)],["Brandstof",c.brandstof],["Vermogen",c.kw?c.kw+" kW":"–"],["Cilinderinhoud",c.cc?c.cc+" cc":"–"],["Cilinders",c.cil],["Massa ledig",c.massa?c.massa+" kg":"–"],["Kleur",c.kleur],["Zitplaatsen",c.zit],["Catalogusprijs",c.cat?eur(c.cat):"–"],["APK-vervaldatum",dt(c.apk)],["Kilometerstand",num(c.km)+" km"],["Aankoopdatum",dt(c.aankoopdatum)],["Aankoopprijs",c.aankoopprijs?eur(c.aankoopprijs):"–"],["Geschatte waarde (eigen schatting)",c.waarde?eur(c.waarde):"–"]];
-const afs=(c.aankoopprijs||0)-(c.waarde||0);
-return `<h1>Mijn auto</h1><p class="sub">Gegevens van ${esc(c.merk)} ${esc(c.model)}</p><div class="card"><div class="row" style="margin-bottom:12px"><h2 style="margin:0">${esc(c.merk)} ${esc(c.model)} <span class="plate" style="font-size:14px;padding:4px 8px;border-left-width:9px">${esc(c.kenteken)}</span></h2><button class="btn g" id="rv">RDW-gegevens vernieuwen</button></div>
-<p class="sub" style="font-size:13px">${c.rdw?"RDW-gegevens opgehaald op "+dt(c.rdw):"Nog niet via RDW opgehaald."}</p><div class="kv">${rows.map(r=>`<div><small>${r[0]}</small>${esc(r[1]??"–")}</div>`).join("")}</div>
-${c.aankoopprijs&&c.waarde?`<p style="margin-top:14px">Waardevermindering: <b>${eur(afs)}</b> (${num(afs/c.aankoopprijs*100)}%) <small style="color:var(--mu)">– eigen schatting, geen officiële marktwaarde</small></p>`:""}
-<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h2>Eigen gegevens</h2><form id="ef"><label>Kilometerstand<input name="km" type="number" value="${c.km||""}"></label><label>Brandstof<select name="brandstof">${["Benzine","Diesel","Elektriciteit","Hybride"].map(o=>`<option ${/./.test(c.brandstof||"")&&c.brandstof.toLowerCase().includes(o.slice(0,5).toLowerCase())?"selected":""}>${o}</option>`).join("")}</select></label><label>Geschatte waarde (€)<input name="waarde" type="number" value="${c.waarde||""}"></label><label>Aankoopprijs (€)<input name="aankoopprijs" type="number" value="${c.aankoopprijs||""}"></label><label>Aankoopdatum<input name="aankoopdatum" type="date" value="${c.aankoopdatum||""}"></label><label>APK-vervaldatum<input name="apk" type="date" value="${c.apk||""}"></label><label style="grid-column:1/-1">Opmerkingen<input name="opm" value="${esc(c.opm||"")}"></label><button class="btn">Opslaan</button></form></div>`};
-AFTER.auto=()=>{$("ef").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),nk=+f.get("km"),hi=Math.max(0,...c.fuel.map(x=>x.km),...c.maint.map(x=>x.km));
-if(nk<hi&&!confirm("Deze kilometerstand is lager dan eerder geregistreerd ("+num(hi)+" km). Bewust corrigeren?"))return;
-c.km=nk;c.brandstof=f.get("brandstof");["waarde","aankoopprijs"].forEach(k=>c[k]=+f.get(k));c.aankoopdatum=f.get("aankoopdatum");c.apk=f.get("apk");c.opm=f.get("opm");fitItems(c);save();render()};
-$("rv").onclick=async()=>{try{const r=await rdwFetch(c.kenteken);if(!r)return alert("Kenteken niet gevonden bij RDW.");applyRdw(r);render()}catch(e){alert("RDW is niet bereikbaar: "+e.message)}}};
-/* onderhoud */
-let q="";
-function itemNext(i){if(!i.aan||(i.km==null&&!i.d))return"–";const km=i.km!=null&&i.ikm?+i.km+ +i.ikm:null,d=i.d&&i.imnd?addM(i.d,+i.imnd):null;if(km==null&&!d)return"–";return[km!=null?num(km)+" km":"",d?dt(d):""].filter(Boolean).join(" / ")}
-V.onder=()=>{const l=[...c.maint].filter(m=>(m.type+m.oms+m.garage).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>b.d.localeCompare(a.d));
-return `<h1>Onderhoud</h1><p class="sub">Totaal aan onderhoudskosten: ${eur(c.maint.reduce((s,m)=>s+mTot(m),0))}</p>
-<div class="card tw" style="margin-bottom:16px"><h2>Onderhoudsitems en intervallen</h2><p class="sub" style="font-size:13px;margin-bottom:12px">Vul in wanneer iets voor het laatst is gedaan. Daaruit berekent de app automatisch de volgende keer en toont die bij Herinneringen. De intervallen zijn richtwaarden op basis van het brandstoftype (${esc(c.brandstof||"onbekend")}); de RDW publiceert geen onderhoudsintervallen. Pas ze aan volgens het onderhoudsboekje van jouw auto.</p>
-<table class="it"><tr><th>Item</th><th>Laatst bij km</th><th>Laatst op datum</th><th>Interval km</th><th>Interval mnd</th><th>Volgende</th><th>Actief</th></tr>${Object.entries(c.items).map(([n,i])=>`<tr><td>${esc(n)}</td><td><input type="number" data-i="${esc(n)}" data-f="km" value="${i.km??""}"></td><td><input type="date" data-i="${esc(n)}" data-f="d" value="${i.d||""}"></td><td><input type="number" data-i="${esc(n)}" data-f="ikm" value="${i.ikm||""}"></td><td><input type="number" data-i="${esc(n)}" data-f="imnd" value="${i.imnd||""}"></td><td>${itemNext(i)}</td><td><input type="checkbox" data-i="${esc(n)}" data-f="aan" ${i.aan?"checked":""} style="width:auto"></td></tr>`).join("")}</table></div>
-<div class="card" style="margin-bottom:16px"><h2>Onderhoud registreren</h2><form id="f"><label>Datum<input name="d" type="date" required value="${today()}"></label><label>Kilometerstand<input name="km" type="number" required></label><label>Type<select name="type">${MT.map(x=>`<option>${x}</option>`).join("")}</select></label><label>Garage<input name="garage"></label><label>Omschrijving<input name="oms"></label><label>Onderdelen (€)<input name="onderdelen" type="number" step="0.01"></label><label>Arbeid (€)<input name="arbeid" type="number" step="0.01"></label><button class="btn">Toevoegen</button></form></div>
-<div class="card"><label style="margin-bottom:12px">Zoeken<input id="q" value="${esc(q)}"></label>${l.length?`<div class="tl">${l.map(m=>`<div><div class="row"><b>${esc(m.type)}</b><span><b>${eur(mTot(m))}</b> <button class="btn d" data-del="${m.id}">Verwijder</button></span></div><small style="color:var(--mu)">${dt(m.d)} · ${num(m.km)} km · ${esc(m.garage)}</small><br>${esc(m.oms)}</div>`).join("")}</div>`:empty("Nog geen onderhoud geregistreerd.")}</div>`};
-AFTER.onder=()=>{$("q").oninput=e=>{q=e.target.value;render();$("q").focus()};
-document.querySelectorAll("[data-i]").forEach(e=>e.onchange=()=>{const i=c.items[e.dataset.i],f=e.dataset.f;i[f]=e.type=="checkbox"?e.checked:e.type=="number"?(e.value===""?null:+e.value):(e.value||null);save();render()});
-bindForm("maint",f=>({d:f.d,km:+f.km,type:f.type,garage:f.garage,oms:f.oms,onderdelen:+f.onderdelen||0,arbeid:+f.arbeid||0}),true);bindDel("maint")};
-/* brandstof */
-V.fuel=()=>{const l=fuelCalc().reverse(),fa=fuelAvg(),yr=new Date().getFullYear();
-return `<h1>Brandstof</h1><p class="sub">Verbruik wordt berekend van volle tank tot volle tank; gedeeltelijke tankbeurten tellen mee.</p>
-<div class="grid g4" style="margin-bottom:16px"><div class="card stat"><small>Gem. verbruik</small><b>${fa?num(fa.l100,1):"–"} L/100km</b></div><div class="card stat"><small>Gem. literprijs</small><b>${c.fuel.length?eur(c.fuel.reduce((s,x)=>s+x.p,0)/c.fuel.length):"–"}</b></div><div class="card stat"><small>Kosten per 100 km</small><b>${fa?eur(fa.k100):"–"}</b></div><div class="card stat"><small>Brandstof ${yr}</small><b>${eur(l.filter(x=>x.d.startsWith(yr)).reduce((s,x)=>s+x.tot,0))}</b></div></div>
+<div class="grid g2">${S.cars.map((x) => `<div class="card"><div class="row"><span class="plate" style="font-size:16px;padding:5px 10px;border-left-width:10px">${esc(x.kenteken || "–")}</span>${x.id == S.sel ? `<span class="tag ok">actief</span>` : ""}</div><h2 style="margin:10px 0 2px">${esc(x.merk)} ${esc(x.model)}</h2><p class="sub" style="margin-bottom:10px">${x.bouwjaar || "–"} · ${esc(x.brandstof || "")} · ${num(x.km)} km · APK ${dt(x.apk)}</p><button class="btn" data-sel="${x.id}">Openen</button> <button class="btn d" data-rm="${x.id}">Verwijderen</button></div>`).join("")}</div>${S.cars.length ? "" : empty("Nog geen auto's. Voeg hierboven je eerste auto toe.")}`;
+      AFTER.garage = () => {
+        document.querySelectorAll("[data-sel]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              S.sel = +b.dataset.sel;
+              save();
+              view = "dash";
+              render();
+            }),
+        );
+        document.querySelectorAll("[data-rm]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              if (
+                confirm("Deze auto en alle bijbehorende gegevens verwijderen?")
+              ) {
+                S.cars = S.cars.filter((x) => x.id != b.dataset.rm);
+                S.sel = null;
+                save();
+                render();
+              }
+            }),
+        );
+        const add = (o) => {
+          const x = newCar(o);
+          S.cars.push(x);
+          S.sel = x.id;
+          save();
+          view = "auto";
+          render();
+        };
+        $("man").onclick = () => {
+          const kt = normKt(prompt("Kenteken?") || "");
+          if (kt)
+            add({
+              kenteken: kt,
+              merk: prompt("Merk?") || "",
+              model: prompt("Model?") || "",
+            });
+        };
+        $("rf").onsubmit = async (e) => {
+          e.preventDefault();
+          const kt = normKt($("kt").value),
+            o = $("rres");
+          if (!/^[A-Z0-9]{4,8}$/.test(kt)) {
+            o.innerHTML = `<div class="msg er">Voer een geldig kenteken in.</div>`;
+            return;
+          }
+          o.innerHTML = `<div class="msg">Bezig met zoeken naar ${kt}…</div>`;
+          try {
+            const r = await rdwFetch(kt);
+            if (!r) {
+              o.innerHTML = `<div class="msg er">Kenteken ${kt} is niet gevonden bij de RDW.</div>`;
+              return;
+            }
+            o.innerHTML = `<div class="msg"><b>Is dit jouw auto?</b><div class="kv" style="margin:10px 0">${[
+              ["Merk", r.merk],
+              ["Model", r.model],
+              ["Bouwjaar", r.bouwjaar],
+              ["Brandstof", r.brandstof],
+              ["Kleur", r.kleur],
+              ["APK tot", dt(r.apk)],
+              ["Cilinderinhoud", r.cc ? r.cc + " cc" : "–"],
+              ["Zitplaatsen", r.zit],
+            ]
+              .map(
+                (x) => `<div><small>${x[0]}</small>${esc(x[1] ?? "–")}</div>`,
+              )
+              .join(
+                "",
+              )}</div><button class="btn" id="ok">Ja, toevoegen</button> <button class="btn g" id="no">Nee</button></div>`;
+            $("ok").onclick = () => add(r);
+            $("no").onclick = () => (o.innerHTML = "");
+          } catch (err) {
+            o.innerHTML = `<div class="msg er">RDW is nu niet bereikbaar (${esc(err.message)}). Probeer het later opnieuw of voeg de auto handmatig toe.</div>`;
+          }
+        };
+      };
+      /* mijn auto */
+      V.auto = () => {
+        const rows = [
+          ["Merk", c.merk],
+          ["Model", c.model],
+          ["Bouwjaar", c.bouwjaar],
+          ["Eerste toelating", dt(c.toelating)],
+          ["Eerste afgifte NL", dt(c.afgifte)],
+          ["Brandstof", c.brandstof],
+          ["Vermogen", c.kw ? c.kw + " kW" : "–"],
+          ["Cilinderinhoud", c.cc ? c.cc + " cc" : "–"],
+          ["Cilinders", c.cil],
+          ["Massa ledig", c.massa ? c.massa + " kg" : "–"],
+          ["Kleur", c.kleur],
+          ["Zitplaatsen", c.zit],
+          ["Catalogusprijs", c.cat ? eur(c.cat) : "–"],
+          ["APK-vervaldatum", dt(c.apk)],
+          ["Kilometerstand", num(c.km) + " km"],
+          ["Aankoopdatum", dt(c.aankoopdatum)],
+          ["Aankoopprijs", c.aankoopprijs ? eur(c.aankoopprijs) : "–"],
+          [
+            "Geschatte waarde (eigen schatting)",
+            c.waarde ? eur(c.waarde) : "–",
+          ],
+        ];
+        const afs = (c.aankoopprijs || 0) - (c.waarde || 0);
+        return `<h1>Mijn auto</h1><p class="sub">Gegevens van ${esc(c.merk)} ${esc(c.model)}</p><div class="card"><div class="row" style="margin-bottom:12px"><h2 style="margin:0">${esc(c.merk)} ${esc(c.model)} <span class="plate" style="font-size:14px;padding:4px 8px;border-left-width:9px">${esc(c.kenteken)}</span></h2><button class="btn g" id="rv">RDW-gegevens vernieuwen</button></div>
+<p class="sub" style="font-size:13px">${c.rdw ? "RDW-gegevens opgehaald op " + dt(c.rdw) : "Nog niet via RDW opgehaald."}</p><div class="kv">${rows.map((r) => `<div><small>${r[0]}</small>${esc(r[1] ?? "–")}</div>`).join("")}</div>
+${c.aankoopprijs && c.waarde ? `<p style="margin-top:14px">Waardevermindering: <b>${eur(afs)}</b> (${num((afs / c.aankoopprijs) * 100)}%) <small style="color:var(--mu)">– eigen schatting, geen officiële marktwaarde</small></p>` : ""}
+<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h2>Eigen gegevens</h2><form id="ef"><label>Kilometerstand<input name="km" type="number" value="${c.km || ""}"></label><label>Brandstof<select name="brandstof">${["Benzine", "Diesel", "Elektriciteit", "Hybride"].map((o) => `<option ${/./.test(c.brandstof || "") && c.brandstof.toLowerCase().includes(o.slice(0, 5).toLowerCase()) ? "selected" : ""}>${o}</option>`).join("")}</select></label><label>Geschatte waarde (€)<input name="waarde" type="number" value="${c.waarde || ""}"></label><label>Aankoopprijs (€)<input name="aankoopprijs" type="number" value="${c.aankoopprijs || ""}"></label><label>Aankoopdatum<input name="aankoopdatum" type="date" value="${c.aankoopdatum || ""}"></label><label>APK-vervaldatum<input name="apk" type="date" value="${c.apk || ""}"></label><label style="grid-column:1/-1">Opmerkingen<input name="opm" value="${esc(c.opm || "")}"></label><button class="btn">Opslaan</button></form></div>`;
+      };
+      AFTER.auto = () => {
+        $("ef").onsubmit = (e) => {
+          e.preventDefault();
+          const f = new FormData(e.target),
+            nk = +f.get("km"),
+            hi = Math.max(
+              0,
+              ...c.fuel.map((x) => x.km),
+              ...c.maint.map((x) => x.km),
+            );
+          if (
+            nk < hi &&
+            !confirm(
+              "Deze kilometerstand is lager dan eerder geregistreerd (" +
+                num(hi) +
+                " km). Bewust corrigeren?",
+            )
+          )
+            return;
+          c.km = nk;
+          c.brandstof = f.get("brandstof");
+          ["waarde", "aankoopprijs"].forEach((k) => (c[k] = +f.get(k)));
+          c.aankoopdatum = f.get("aankoopdatum");
+          c.apk = f.get("apk");
+          c.opm = f.get("opm");
+          fitItems(c);
+          save();
+          render();
+        };
+        $("rv").onclick = async () => {
+          try {
+            const r = await rdwFetch(c.kenteken);
+            if (!r) return alert("Kenteken niet gevonden bij RDW.");
+            applyRdw(r);
+            render();
+          } catch (e) {
+            alert("RDW is niet bereikbaar: " + e.message);
+          }
+        };
+      };
+      /* onderhoud */
+      let q = "";
+      function itemNext(i) {
+        if (!i.aan || (i.km == null && !i.d)) return "–";
+        const km = i.km != null && i.ikm ? +i.km + +i.ikm : null,
+          d = i.d && i.imnd ? addM(i.d, +i.imnd) : null;
+        if (km == null && !d) return "–";
+        return [km != null ? num(km) + " km" : "", d ? dt(d) : ""]
+          .filter(Boolean)
+          .join(" / ");
+      }
+      V.onder = () => {
+        const l = [...c.maint]
+          .filter((m) =>
+            (m.type + m.oms + m.garage).toLowerCase().includes(q.toLowerCase()),
+          )
+          .sort((a, b) => b.d.localeCompare(a.d));
+        return `<h1>Onderhoud</h1><p class="sub">Totaal aan onderhoudskosten: ${eur(c.maint.reduce((s, m) => s + mTot(m), 0))}</p>
+<div class="card tw" style="margin-bottom:16px"><h2>Onderhoudsitems en intervallen</h2><p class="sub" style="font-size:13px;margin-bottom:12px">Vul in wanneer iets voor het laatst is gedaan. Daaruit berekent de app automatisch de volgende keer en toont die bij Herinneringen. De intervallen zijn richtwaarden op basis van het brandstoftype (${esc(c.brandstof || "onbekend")}); de RDW publiceert geen onderhoudsintervallen. Pas ze aan volgens het onderhoudsboekje van jouw auto.</p>
+<table class="it"><tr><th>Item</th><th>Laatst bij km</th><th>Laatst op datum</th><th>Interval km</th><th>Interval mnd</th><th>Volgende</th><th>Actief</th></tr>${Object.entries(
+          c.items,
+        )
+          .map(
+            ([n, i]) =>
+              `<tr><td>${esc(n)}</td><td><input type="number" data-i="${esc(n)}" data-f="km" value="${i.km ?? ""}"></td><td><input type="date" data-i="${esc(n)}" data-f="d" value="${i.d || ""}"></td><td><input type="number" data-i="${esc(n)}" data-f="ikm" value="${i.ikm || ""}"></td><td><input type="number" data-i="${esc(n)}" data-f="imnd" value="${i.imnd || ""}"></td><td>${itemNext(i)}</td><td><input type="checkbox" data-i="${esc(n)}" data-f="aan" ${i.aan ? "checked" : ""} style="width:auto"></td></tr>`,
+          )
+          .join("")}</table></div>
+<div class="card" style="margin-bottom:16px"><h2>Onderhoud registreren</h2><form id="f"><label>Datum<input name="d" type="date" required value="${today()}"></label><label>Kilometerstand<input name="km" type="number" required></label><label>Type<select name="type">${MT.map((x) => `<option>${x}</option>`).join("")}</select></label><label>Garage<input name="garage"></label><label>Omschrijving<input name="oms"></label><label>Onderdelen (€)<input name="onderdelen" type="number" step="0.01"></label><label>Arbeid (€)<input name="arbeid" type="number" step="0.01"></label><button class="btn">Toevoegen</button></form></div>
+<div class="card"><label style="margin-bottom:12px">Zoeken<input id="q" value="${esc(q)}"></label>${l.length ? `<div class="tl">${l.map((m) => `<div><div class="row"><b>${esc(m.type)}</b><span><b>${eur(mTot(m))}</b> <button class="btn d" data-del="${m.id}">Verwijder</button></span></div><small style="color:var(--mu)">${dt(m.d)} · ${num(m.km)} km · ${esc(m.garage)}</small><br>${esc(m.oms)}</div>`).join("")}</div>` : empty("Nog geen onderhoud geregistreerd.")}</div>`;
+      };
+      AFTER.onder = () => {
+        $("q").oninput = (e) => {
+          q = e.target.value;
+          render();
+          $("q").focus();
+        };
+        document.querySelectorAll("[data-i]").forEach(
+          (e) =>
+            (e.onchange = () => {
+              const i = c.items[e.dataset.i],
+                f = e.dataset.f;
+              i[f] =
+                e.type == "checkbox"
+                  ? e.checked
+                  : e.type == "number"
+                    ? e.value === ""
+                      ? null
+                      : +e.value
+                    : e.value || null;
+              save();
+              render();
+            }),
+        );
+        bindForm(
+          "maint",
+          (f) => ({
+            d: f.d,
+            km: +f.km,
+            type: f.type,
+            garage: f.garage,
+            oms: f.oms,
+            onderdelen: +f.onderdelen || 0,
+            arbeid: +f.arbeid || 0,
+          }),
+          true,
+        );
+        bindDel("maint");
+      };
+      /* brandstof */
+      V.fuel = () => {
+        const l = fuelCalc().reverse(),
+          fa = fuelAvg(),
+          yr = new Date().getFullYear();
+        return `<h1>Brandstof</h1><p class="sub">Verbruik wordt berekend van volle tank tot volle tank; gedeeltelijke tankbeurten tellen mee.</p>
+<div class="grid g4" style="margin-bottom:16px"><div class="card stat"><small>Gem. verbruik</small><b>${fa ? num(fa.l100, 1) : "–"} L/100km</b></div><div class="card stat"><small>Gem. literprijs</small><b>${c.fuel.length ? eur(c.fuel.reduce((s, x) => s + x.p, 0) / c.fuel.length) : "–"}</b></div><div class="card stat"><small>Kosten per 100 km</small><b>${fa ? eur(fa.k100) : "–"}</b></div><div class="card stat"><small>Brandstof ${yr}</small><b>${eur(l.filter((x) => x.d.startsWith(yr)).reduce((s, x) => s + x.tot, 0))}</b></div></div>
 <div class="card" style="margin-bottom:16px"><form id="f"><label>Datum<input name="d" type="date" required value="${today()}"></label><label>Kilometerstand<input name="km" type="number" required></label><label>Liters<input name="l" type="number" step="0.01" required></label><label>Prijs per liter (€)<input name="p" type="number" step="0.001" required></label><label>Tankstation<input name="st"></label><label>Tankbeurt<select name="vol"><option value="1">Volle tank</option><option value="0">Gedeeltelijk</option></select></label><button class="btn">Toevoegen</button></form></div>
-<div class="card tw">${l.length?`<table><tr><th>Datum</th><th class="n">Km</th><th class="n">Liters</th><th class="n">€/L</th><th class="n">Totaal</th><th class="n">L/100km</th><th class="n">€/100km</th><th></th></tr>${l.map(x=>`<tr><td>${dt(x.d)}<br><small style="color:var(--mu)">${esc(x.st)}${x.vol?"":" · deels"}</small></td><td class="n">${num(x.km)}</td><td class="n">${num(x.l,2)}</td><td class="n">${num(x.p,3)}</td><td class="n">${eur(x.tot)}</td><td class="n">${x.l100?num(x.l100,1):"–"}</td><td class="n">${x.k100?eur(x.k100):"–"}</td><td><button class="btn d" data-del="${x.id}">✕</button></td></tr>`).join("")}</table>`:empty("Nog geen tankbeurten.")}</div>`};
-AFTER.fuel=()=>{bindForm("fuel",f=>({d:f.d,km:+f.km,l:+f.l,p:+f.p,st:f.st,vol:f.vol=="1"}),true);bindDel("fuel")};
-/* kosten + vaste lasten */
-V.kost=()=>{const all=allCosts(),cats={};all.forEach(x=>cats[x.cat]=(cats[x.cat]||0)+x.b);const first=all.map(x=>x.d).sort()[0]||today(),mo=Math.max(1,Math.round((new Date()-new Date(first))/2.63e9));
-return `<h1>Kosten</h1><p class="sub">Alle kosten samen: brandstof, onderhoud en overige uitgaven.</p>
-<div class="grid g4" style="margin-bottom:16px"><div class="card stat"><small>Totaal sinds registratie</small><b>${eur(sum(all))}</b></div><div class="card stat"><small>Gemiddeld per maand</small><b>${eur(sum(all)/mo)}</b></div><div class="card stat"><small>Totale investering</small><b>${eur((c.aankoopprijs||0)+sum(all))}</b></div></div>
+<div class="card tw">${l.length ? `<table><tr><th>Datum</th><th class="n">Km</th><th class="n">Liters</th><th class="n">€/L</th><th class="n">Totaal</th><th class="n">L/100km</th><th class="n">€/100km</th><th></th></tr>${l.map((x) => `<tr><td>${dt(x.d)}<br><small style="color:var(--mu)">${esc(x.st)}${x.vol ? "" : " · deels"}</small></td><td class="n">${num(x.km)}</td><td class="n">${num(x.l, 2)}</td><td class="n">${num(x.p, 3)}</td><td class="n">${eur(x.tot)}</td><td class="n">${x.l100 ? num(x.l100, 1) : "–"}</td><td class="n">${x.k100 ? eur(x.k100) : "–"}</td><td><button class="btn d" data-del="${x.id}">✕</button></td></tr>`).join("")}</table>` : empty("Nog geen tankbeurten.")}</div>`;
+      };
+      AFTER.fuel = () => {
+        bindForm(
+          "fuel",
+          (f) => ({
+            d: f.d,
+            km: +f.km,
+            l: +f.l,
+            p: +f.p,
+            st: f.st,
+            vol: f.vol == "1",
+          }),
+          true,
+        );
+        bindDel("fuel");
+      };
+      /* kosten + vaste lasten */
+      V.kost = () => {
+        const all = allCosts(),
+          cats = {};
+        all.forEach((x) => (cats[x.cat] = (cats[x.cat] || 0) + x.b));
+        const first = all.map((x) => x.d).sort()[0] || today(),
+          mo = Math.max(1, Math.round((new Date() - new Date(first)) / 2.63e9));
+        return `<h1>Kosten</h1><p class="sub">Alle kosten samen: brandstof, onderhoud en overige uitgaven.</p>
+<div class="grid g4" style="margin-bottom:16px"><div class="card stat"><small>Totaal sinds registratie</small><b>${eur(sum(all))}</b></div><div class="card stat"><small>Gemiddeld per maand</small><b>${eur(sum(all) / mo)}</b></div><div class="card stat"><small>Totale investering</small><b>${eur((c.aankoopprijs || 0) + sum(all))}</b></div></div>
 <div class="card" style="margin-bottom:16px"><h2>Vaste lasten (automatisch elke maand)</h2><p class="sub" style="font-size:13px;margin-bottom:12px">Vul verzekering en wegenbelasting één keer in. Elke maand op de gekozen dag komt er automatisch een regel bij. Dit gebeurt zodra je de app opent, ook voor gemiste maanden.</p>
 <form id="vf"><label>Soort<select name="cat"><option>Verzekering</option><option>Motorrijtuigenbelasting</option></select></label><label>Bedrag per maand (€)<input name="bedrag" type="number" step="0.01" required></label><label>Dag van de maand<input name="dag" type="number" min="1" max="28" value="24" required></label><label>Eerste betaling vanaf<input name="start" type="date" required></label><button class="btn">Vaste last opslaan</button></form>
-${c.vast.map(v=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span><b>${esc(v.cat)}</b> · ${eur(v.bedrag)} per maand op de ${v.dag}e · vanaf ${dt(v.start)}</span><span><button class="btn g" data-ve="${v.id}">Bedrag wijzigen</button> <button class="btn d" data-vd="${v.id}">Stoppen</button></span></div>`).join("")}</div>
-<div class="grid g2"><div class="card"><h2>Per categorie</h2>${Object.keys(cats).length?`<table>${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${k}</td><td class="n">${eur(v)}</td></tr>`).join("")}</table>`:empty("Nog geen kosten.")}</div>
-<div class="card"><h2>Losse kosten toevoegen</h2><form id="f" style="grid-template-columns:1fr 1fr"><label>Datum<input name="d" type="date" required value="${today()}"></label><label>Categorie<select name="cat">${CC.filter(x=>x!="Verzekering"&&x!="Motorrijtuigenbelasting").map(x=>`<option>${x}</option>`).join("")}</select></label><label>Bedrag (€)<input name="bedrag" type="number" step="0.01" required></label><label>Omschrijving<input name="oms"></label><button class="btn">Toevoegen</button></form></div></div>
-<div class="card tw" style="margin-top:16px"><h2>Alle overige kosten</h2>${c.costs.length?`<table><tr><th>Datum</th><th>Categorie</th><th>Omschrijving</th><th class="n">Bedrag</th><th></th></tr>${[...c.costs].sort((a,b)=>b.d.localeCompare(a.d)).map(x=>`<tr><td>${dt(x.d)}</td><td><span class="tag">${x.cat}</span></td><td>${esc(x.oms)}${x.auto?" <small style='color:var(--mu)'>(automatisch)</small>":""}</td><td class="n">${eur(x.bedrag)}</td><td><button class="btn d" data-del="${x.id}">✕</button></td></tr>`).join("")}</table>`:empty("Nog geen kosten.")}</div>`};
-AFTER.kost=()=>{bindForm("costs",f=>({d:f.d,cat:f.cat,bedrag:+f.bedrag,oms:f.oms}),false);bindDel("costs");
-$("vf").onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));c.vast.push({id:nid(c.vast),cat:f.cat,bedrag:+f.bedrag,dag:+f.dag,start:f.start,oms:"Vaste last"});genVast();save();render()};
-document.querySelectorAll("[data-vd]").forEach(b=>b.onclick=()=>{if(confirm("Deze vaste last stoppen? Bestaande regels blijven staan.")){c.vast=c.vast.filter(v=>v.id!=b.dataset.vd);save();render()}});
-document.querySelectorAll("[data-ve]").forEach(b=>b.onclick=()=>{const v=c.vast.find(x=>x.id==b.dataset.ve),n=parseFloat((prompt("Nieuw bedrag per maand (geldt voor nieuwe regels)",v.bedrag)||"").replace(",","."));if(n>0){v.bedrag=n;save();render()}})};
-/* herinneringen */
-V.rem=()=>{const l=allRem().map(r=>({r,i:remInfo(r)})).sort((a,b)=>a.i.key-b.i.key),missing=Object.entries(c.items).filter(([n,i])=>i.aan&&i.km==null&&!i.d).map(x=>x[0]);
-return `<h1>Herinneringen</h1><p class="sub">Automatisch berekend uit je onderhoudsitems, APK en kilometerstand. Eigen herinneringen kun je erbij zetten.</p>
+${c.vast.map((v) => `<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span><b>${esc(v.cat)}</b> · ${eur(v.bedrag)} per maand op de ${v.dag}e · vanaf ${dt(v.start)}</span><span><button class="btn g" data-ve="${v.id}">Bedrag wijzigen</button> <button class="btn d" data-vd="${v.id}">Stoppen</button></span></div>`).join("")}</div>
+<div class="grid g2"><div class="card"><h2>Per categorie</h2>${
+          Object.keys(cats).length
+            ? `<table>${Object.entries(cats)
+                .sort((a, b) => b[1] - a[1])
+                .map(
+                  ([k, v]) =>
+                    `<tr><td>${k}</td><td class="n">${eur(v)}</td></tr>`,
+                )
+                .join("")}</table>`
+            : empty("Nog geen kosten.")
+        }</div>
+<div class="card"><h2>Losse kosten toevoegen</h2><form id="f" style="grid-template-columns:1fr 1fr"><label>Datum<input name="d" type="date" required value="${today()}"></label><label>Categorie<select name="cat">${CC.filter(
+          (x) => x != "Verzekering" && x != "Motorrijtuigenbelasting",
+        )
+          .map((x) => `<option>${x}</option>`)
+          .join(
+            "",
+          )}</select></label><label>Bedrag (€)<input name="bedrag" type="number" step="0.01" required></label><label>Omschrijving<input name="oms"></label><button class="btn">Toevoegen</button></form></div></div>
+<div class="card tw" style="margin-top:16px"><h2>Alle overige kosten</h2>${
+          c.costs.length
+            ? `<table><tr><th>Datum</th><th>Categorie</th><th>Omschrijving</th><th class="n">Bedrag</th><th></th></tr>${[
+                ...c.costs,
+              ]
+                .sort((a, b) => b.d.localeCompare(a.d))
+                .map(
+                  (x) =>
+                    `<tr><td>${dt(x.d)}</td><td><span class="tag">${x.cat}</span></td><td>${esc(x.oms)}${x.auto ? " <small style='color:var(--mu)'>(automatisch)</small>" : ""}</td><td class="n">${eur(x.bedrag)}</td><td><button class="btn d" data-del="${x.id}">✕</button></td></tr>`,
+                )
+                .join("")}</table>`
+            : empty("Nog geen kosten.")
+        }</div>`;
+      };
+      AFTER.kost = () => {
+        bindForm(
+          "costs",
+          (f) => ({ d: f.d, cat: f.cat, bedrag: +f.bedrag, oms: f.oms }),
+          false,
+        );
+        bindDel("costs");
+        $("vf").onsubmit = (e) => {
+          e.preventDefault();
+          const f = Object.fromEntries(new FormData(e.target));
+          c.vast.push({
+            id: nid(c.vast),
+            cat: f.cat,
+            bedrag: +f.bedrag,
+            dag: +f.dag,
+            start: f.start,
+            oms: "Vaste last",
+          });
+          genVast();
+          save();
+          render();
+        };
+        document.querySelectorAll("[data-vd]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              if (
+                confirm(
+                  "Deze vaste last stoppen? Bestaande regels blijven staan.",
+                )
+              ) {
+                c.vast = c.vast.filter((v) => v.id != b.dataset.vd);
+                save();
+                render();
+              }
+            }),
+        );
+        document.querySelectorAll("[data-ve]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              const v = c.vast.find((x) => x.id == b.dataset.ve),
+                n = parseFloat(
+                  (
+                    prompt(
+                      "Nieuw bedrag per maand (geldt voor nieuwe regels)",
+                      v.bedrag,
+                    ) || ""
+                  ).replace(",", "."),
+                );
+              if (n > 0) {
+                v.bedrag = n;
+                save();
+                render();
+              }
+            }),
+        );
+      };
+      /* herinneringen */
+      V.rem = () => {
+        const l = allRem()
+            .map((r) => ({ r, i: remInfo(r) }))
+            .sort((a, b) => a.i.key - b.i.key),
+          missing = Object.entries(c.items)
+            .filter(([n, i]) => i.aan && i.km == null && !i.d)
+            .map((x) => x[0]);
+        return `<h1>Herinneringen</h1><p class="sub">Automatisch berekend uit je onderhoudsitems, APK en kilometerstand. Eigen herinneringen kun je erbij zetten.</p>
 <div class="card" style="margin-bottom:16px"><form id="f"><label>Titel<input name="t" required></label><label>Type<select name="type"><option value="datum">Op datum</option><option value="km">Op kilometerstand</option></select></label><label>Datum<input name="d" type="date"></label><label>Kilometerstand<input name="km" type="number"></label><button class="btn">Toevoegen</button></form></div>
-<div class="card">${l.map(({r,i})=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${esc(r.t)}</b><br><small style="color:var(--mu)">${i.when}${r.manual?" · eigen herinnering":" · "+esc(r.src)}</small></div><div><span class="tag ${i.cls}">${i.txt}</span> ${r.manual?`<button class="btn d" data-del="${r.id}">✕</button>`:""}</div></div>`).join("")}</div>
-${missing.length?`<div class="card" style="margin-top:16px"><h2>Nog niet ingesteld</h2><p class="sub" style="margin:0">Vul bij Onderhoud in wanneer dit voor het laatst is gedaan, dan verschijnt het hier: ${missing.map(esc).join(", ")}.</p></div>`:""}`};
-AFTER.rem=()=>{bindForm("rem",f=>({t:f.t,d:f.type=="datum"?f.d||null:null,km:f.type=="km"&&f.km?+f.km:null}),false);bindDel("rem")};
-/* back-up */
-V.data=()=>`<h1>Back-up & export</h1><p class="sub">Je gegevens blijven van jou. De back-up bevat al je auto's.</p><div class="card"><div class="row" style="justify-content:flex-start;gap:12px"><button class="btn" id="ej">JSON-back-up</button>${c?`<button class="btn g" id="ec">CSV: brandstof</button><button class="btn g" id="em">CSV: onderhoud</button><button class="btn g" id="pr">Afdrukken / PDF</button>`:""}<label style="display:inline-flex"><span class="btn g">Back-up terugzetten</span><input id="ij" type="file" accept=".json" hidden></label><button class="btn d" id="rs">Alles wissen</button></div><p class="sub" style="margin-top:16px;font-size:13px">Je gegevens staan in je eigen beveiligde Supabase-database en alleen jij hebt toegang. Een extra JSON-back-up is toch verstandig. Oude back-ups van de eerste versie kun je ook terugzetten.</p></div>`;
-AFTER.data=()=>{const dl=(n,t,m)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click()},
-csv=(h,rows)=>[h.join(";"),...rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";"))].join("\n");
-$("ej").onclick=()=>dl("auto-manager-backup-"+today()+".json",JSON.stringify(S,null,2),"application/json");
-if(c){$("ec").onclick=()=>dl("brandstof.csv",csv(["datum","km","liter","prijs","station"],c.fuel.map(f=>[f.d,f.km,f.l,f.p,f.st])),"text/csv");
-$("em").onclick=()=>dl("onderhoud.csv",csv(["datum","km","type","garage","omschrijving","onderdelen","arbeid"],c.maint.map(m=>[m.d,m.km,m.type,m.garage,m.oms,m.onderdelen,m.arbeid])),"text/csv");
-$("pr").onclick=()=>{view="dash";render();setTimeout(()=>print(),400)}}
-$("ij").onchange=e=>{const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);let n;if(j.cars)n=j;else if(j.car&&j.maint){const x=newCar({...j.car,maint:j.maint,fuel:j.fuel||[],costs:j.costs||[]});n={cars:[x],sel:x.id}}else throw 0;
-if(confirm("Huidige gegevens vervangen door deze back-up?")){S=n;S.cars.forEach(x=>{x.vast=x.vast||[];x.rem=(x.rem||[]);x.items=x.items||{};fitItems(x,!Object.keys(x.items).length)});save();view="dash";render()}}catch(x){alert("Dit is geen geldige back-up.")}};r.readAsText(e.target.files[0])};
-$("rs").onclick=()=>{if(confirm("ALLE gegevens van alle auto's wissen?")){S={cars:[],sel:null};save();view="garage";render()}}};
-/* formulieren */
-function bindForm(key,mk,kmCheck){$("f").onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
-if(kmCheck&&f.km){const hi=Math.max(c.km||0,...c.fuel.map(x=>x.km),...c.maint.map(x=>x.km));if(+f.km<hi&&!confirm("Deze kilometerstand ("+num(+f.km)+") is lager dan eerder geregistreerd ("+num(hi)+"). Toch opslaan?"))return;if(+f.km>c.km)c.km=+f.km}
-const o=mk(f);o.id=nid(c[key]);c[key].push(o);
-if(key=="maint"){if(o.type=="APK")c.apk=addM(o.d,12);const i=c.items[o.type];if(i&&(!i.d||o.d>=i.d)){i.km=o.km;i.d=o.d}}
-save();render()}}
-function bindDel(key){document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(confirm("Weet je zeker dat je dit wilt verwijderen?")){c[key]=c[key].filter(x=>x.id!=b.dataset.del);save();render()}})}
-boot();
-</script>
-</body>
+<div class="card">${l.map(({ r, i }) => `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${esc(r.t)}</b><br><small style="color:var(--mu)">${i.when}${r.manual ? " · eigen herinnering" : " · " + esc(r.src)}</small></div><div><span class="tag ${i.cls}">${i.txt}</span> ${r.manual ? `<button class="btn d" data-del="${r.id}">✕</button>` : ""}</div></div>`).join("")}</div>
+${missing.length ? `<div class="card" style="margin-top:16px"><h2>Nog niet ingesteld</h2><p class="sub" style="margin:0">Vul bij Onderhoud in wanneer dit voor het laatst is gedaan, dan verschijnt het hier: ${missing.map(esc).join(", ")}.</p></div>` : ""}`;
+      };
+      AFTER.rem = () => {
+        bindForm(
+          "rem",
+          (f) => ({
+            t: f.t,
+            d: f.type == "datum" ? f.d || null : null,
+            km: f.type == "km" && f.km ? +f.km : null,
+          }),
+          false,
+        );
+        bindDel("rem");
+      };
+      /* back-up */
+      V.data = () =>
+        `<h1>Back-up & export</h1><p class="sub">Je gegevens blijven van jou. De back-up bevat al je auto's.</p><div class="card"><div class="row" style="justify-content:flex-start;gap:12px"><button class="btn" id="ej">JSON-back-up</button>${c ? `<button class="btn g" id="ec">CSV: brandstof</button><button class="btn g" id="em">CSV: onderhoud</button><button class="btn g" id="pr">Afdrukken / PDF</button>` : ""}<label style="display:inline-flex"><span class="btn g">Back-up terugzetten</span><input id="ij" type="file" accept=".json" hidden></label><button class="btn d" id="rs">Alles wissen</button></div><p class="sub" style="margin-top:16px;font-size:13px">Je gegevens staan in je eigen beveiligde Supabase-database en alleen jij hebt toegang. Een extra JSON-back-up is toch verstandig. Oude back-ups van de eerste versie kun je ook terugzetten.</p></div>`;
+      AFTER.data = () => {
+        const dl = (n, t, m) => {
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([t], { type: m }));
+            a.download = n;
+            a.click();
+          },
+          csv = (h, rows) =>
+            [
+              h.join(";"),
+              ...rows.map((r) =>
+                r
+                  .map((v) => '"' + String(v ?? "").replace(/"/g, '""') + '"')
+                  .join(";"),
+              ),
+            ].join("\n");
+        $("ej").onclick = () =>
+          dl(
+            "auto-manager-backup-" + today() + ".json",
+            JSON.stringify(S, null, 2),
+            "application/json",
+          );
+        if (c) {
+          $("ec").onclick = () =>
+            dl(
+              "brandstof.csv",
+              csv(
+                ["datum", "km", "liter", "prijs", "station"],
+                c.fuel.map((f) => [f.d, f.km, f.l, f.p, f.st]),
+              ),
+              "text/csv",
+            );
+          $("em").onclick = () =>
+            dl(
+              "onderhoud.csv",
+              csv(
+                [
+                  "datum",
+                  "km",
+                  "type",
+                  "garage",
+                  "omschrijving",
+                  "onderdelen",
+                  "arbeid",
+                ],
+                c.maint.map((m) => [
+                  m.d,
+                  m.km,
+                  m.type,
+                  m.garage,
+                  m.oms,
+                  m.onderdelen,
+                  m.arbeid,
+                ]),
+              ),
+              "text/csv",
+            );
+          $("pr").onclick = () => {
+            view = "dash";
+            render();
+            setTimeout(() => print(), 400);
+          };
+        }
+        $("ij").onchange = (e) => {
+          const r = new FileReader();
+          r.onload = () => {
+            try {
+              const j = JSON.parse(r.result);
+              let n;
+              if (j.cars) n = j;
+              else if (j.car && j.maint) {
+                const x = newCar({
+                  ...j.car,
+                  maint: j.maint,
+                  fuel: j.fuel || [],
+                  costs: j.costs || [],
+                });
+                n = { cars: [x], sel: x.id };
+              } else throw 0;
+              if (confirm("Huidige gegevens vervangen door deze back-up?")) {
+                S = n;
+                S.cars.forEach((x) => {
+                  x.vast = x.vast || [];
+                  x.rem = x.rem || [];
+                  x.items = x.items || {};
+                  fitItems(x, !Object.keys(x.items).length);
+                });
+                save();
+                view = "dash";
+                render();
+              }
+            } catch (x) {
+              alert("Dit is geen geldige back-up.");
+            }
+          };
+          r.readAsText(e.target.files[0]);
+        };
+        $("rs").onclick = () => {
+          if (confirm("ALLE gegevens van alle auto's wissen?")) {
+            S = { cars: [], sel: null };
+            save();
+            view = "garage";
+            render();
+          }
+        };
+      };
+      /* formulieren */
+      function bindForm(key, mk, kmCheck) {
+        $("f").onsubmit = (e) => {
+          e.preventDefault();
+          const f = Object.fromEntries(new FormData(e.target));
+          if (kmCheck && f.km) {
+            const hi = Math.max(
+              c.km || 0,
+              ...c.fuel.map((x) => x.km),
+              ...c.maint.map((x) => x.km),
+            );
+            if (
+              +f.km < hi &&
+              !confirm(
+                "Deze kilometerstand (" +
+                  num(+f.km) +
+                  ") is lager dan eerder geregistreerd (" +
+                  num(hi) +
+                  "). Toch opslaan?",
+              )
+            )
+              return;
+            if (+f.km > c.km) c.km = +f.km;
+          }
+          const o = mk(f);
+          o.id = nid(c[key]);
+          c[key].push(o);
+          if (key == "maint") {
+            if (o.type == "APK") c.apk = addM(o.d, 12);
+            const i = c.items[o.type];
+            if (i && (!i.d || o.d >= i.d)) {
+              i.km = o.km;
+              i.d = o.d;
+            }
+          }
+          save();
+          render();
+        };
+      }
+      function bindDel(key) {
+        document.querySelectorAll("[data-del]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              if (confirm("Weet je zeker dat je dit wilt verwijderen?")) {
+                c[key] = c[key].filter((x) => x.id != b.dataset.del);
+                save();
+                render();
+              }
+            }),
+        );
+      }
+      boot();
+    </script>
+  </body>
 </html>
- 
